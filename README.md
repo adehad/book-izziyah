@@ -64,12 +64,36 @@ tools/               maintenance scripts
 | Footnotes | one block across the foot of the page |
 
 Three English lines take the depth of two Arabic lines.
-Both sides of a unit put their first baseline at the same height, so a unit starts level, and each side keeps its own even leading below that.
-A unit ends where its longer side ends, and the next unit starts 8pt below that, or 4pt when a list runs across the two units.
 
-A unit longer than the space left on the page continues in both columns on the next page.
-The two columns break independently, so a short side can finish on the first page while the long side runs on.
-Keep units small, one paragraph or one list item, and the columns stay close.
+The two sides are set level at sync points: the start of every unit, and the points inside a unit described under [Sync points](#sync-points).
+The text from one sync point to the next is a stretch.
+
+- Both sides of a stretch put their first baseline at the same height, and each side keeps its own even leading below that.
+- A stretch ends where its longer side ends. Inside a unit the longer side runs on into the next stretch at its own leading, and the shorter side waits for it.
+- The next unit starts 8pt below the end of a unit, or 4pt when a list runs across the two units.
+
+Page breaks keep the sides level too.
+
+| Case | What the page does |
+| --- | --- |
+| a stretch fits in the space left | it stays on the page |
+| a stretch is longer than the space left, and both sides can start in it | both columns fill the page and continue on the next, each breaking between its own lines |
+| either side cannot start in the space left | the whole stretch starts the next page, so one side never starts a page ahead of the other |
+| a section title | it stays with the start of the passage below it |
+| the last passage of a chapter | it stays with the tailpiece |
+| the head of a page | both columns put their first baseline at the same height, whether a stretch starts there or continues |
+
+A side can start when it has a place to break in the space left.
+A paragraph breaks no nearer than two lines to its start or its end, so a paragraph of three lines or fewer does not break, and the footnotes called from the stretch need their room on the page as well.
+
+Inside a stretch the two columns break on their own, so the sides drift apart until the next sync point.
+The build warns of a stretch taller than a page, with the file and line where it starts:
+
+```text
+content/ar/example.tex:14: warning: unit 'example.pillars.restraint' runs 1.2 pages between sync points; split it or add \sync
+```
+
+Keep stretches short, one paragraph or one list item, and the columns stay close.
 
 A chapter set with `\bilingual` uses the full text block.
 Any other chapter is English only and uses the narrow one.
@@ -184,6 +208,43 @@ In the example the English numbers the three pillars and the Arabic does not, wh
 - Keep `\begin{...}` in the same unit as its first `\item`, and `\end{...}` in the same unit as its last.
 - A list inside a single unit needs none of this.
 
+#### Sync points
+
+Inside a unit the two sides are set level again at each sync point.
+
+| The unit has | Sync points |
+| --- | --- |
+| `\sync` lines, the same number on both sides | each `\sync`, paired in order |
+| no `\sync`, and the same number of paragraphs on both sides | each paragraph, paired in order |
+| no `\sync`, and a different number of paragraphs | none: the unit is one stretch |
+
+A paragraph here is what a blank line, an `\item` or the `\begin` of a list starts, so a list item counts as a paragraph, and a numbered item on one side pairs with a plain paragraph on the other.
+A group in braces and an environment other than a list are never divided.
+
+Most units need no markup: write the same number of paragraphs on both sides and they are set level.
+Use `\sync` when the paragraphs do not correspond one to one, to say where the sides meet.
+Put it on a line of its own between two paragraphs or before an `\item`.
+
+`content/en/example.tex`, where the first two paragraphs answer one Arabic paragraph:
+
+```latex
+\unit{example.expiation}
+Whoever breaks the fast deliberately owes an expiation.
+
+It is one of three things.
+\sync
+The first is to feed sixty poor people.
+```
+
+`content/ar/example.tex`:
+
+```latex
+\unit{example.expiation}
+ومن أفطر عامدا فعليه الكفارة، وهي أحد ثلاثة أشياء.
+\sync
+الأول: إطعام ستين مسكينا.
+```
+
 #### Errors
 
 The build reports an error in a content file as `file:line: message`, the form editors jump to, and names the unit:
@@ -197,9 +258,11 @@ content/en/04-fasting.tex:11: in unit 'fasting.pillars.restraint'
 | Error | Reported at |
 | --- | --- |
 | a missing, repeated or mismatched ID, a marker that does not start a line of its own, or text before the first marker | the marker, for every such problem in the chapter at once, before any of the chapter is set |
+| a different number of `\sync` lines on the two sides of a unit | the first `\sync` of the unit, in the same list |
 | an error in the text of a passage | the line of the text |
-| an argument whose closing brace is missing | the last line of the unit |
-| a group, or an environment other than a list, left open | the first line of the unit |
+| an argument whose closing brace is missing | the last line of the stretch |
+| a group, or an environment other than a list, left open | the first line of the stretch |
+| `\sync` inside a line, a group or an environment other than a list | the line of the `\sync` |
 | an error in a title | the `\bilingual` line of `izziyah.tex`, followed by the line of the title |
 
 TeX reads an argument to its end before it sets it, so an error inside an argument that runs over several lines, such as a long footnote, is reported at the line where the argument ends.

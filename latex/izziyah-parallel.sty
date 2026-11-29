@@ -1,14 +1,14 @@
 % Aligned English and Arabic columns.
 % Each language keeps its text in its own file as a sequence of units
-% with IDs; izziyah-units.lua joins the two files by ID and every unit
-% is set as a pair of columns that start level.
+% with IDs; izziyah-units.lua joins the two files by ID and divides
+% every unit into stretches, each set as a pair of columns that start
+% level.
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesExplPackage{izziyah-parallel}{}{}{Aligned English and Arabic columns}
 
 \RequirePackage{izziyah-base}
 \RequirePackage{enumitem}
 \RequirePackage{paracol}
-\RequirePackage{needspace}
 
 % Found on the TeX search path, where it lies beside this file; the Lua
 % search path does not include that directory on every distribution.
@@ -28,9 +28,11 @@
 % leading is a multiple of the nominal font size, 24pt in the body.
 \dim_const:Nn \c__izz_en_leading_dim { 16pt }
 \fp_const:Nn \c__izz_ar_stretch_fp { 24 / 11 }
-% Every side of every unit puts its first baseline this far below the top
-% of the unit and ends this far below its last baseline, whatever the
-% height of the glyphs, so both first lines share a baseline.
+% Every side of every stretch puts its first baseline this far below its
+% top, whatever the height of the glyphs, so both first lines share a
+% baseline. The last stretch of a unit ends \c__izz_last_dim below its
+% last baseline. Any other ends where its next line would be less this
+% distance, so the longer side runs on at its own leading.
 \dim_const:Nn \c__izz_first_dim { 16pt }
 \dim_const:Nn \c__izz_last_dim { 7pt }
 \skip_const:Nn \c__izz_unit_skip { 8pt plus 1pt }
@@ -57,9 +59,9 @@
 
 % ----------------------------------------------------------------- Lists
 
-% A list may run across several units. At the end of a unit the lists
-% still open on that side are closed, and reopened at the start of that
-% side's next unit with the numbering carried on.
+% A list may run across several stretches. At the end of a stretch the
+% lists still open on that side are closed, and reopened at the start of
+% that side's next stretch with the numbering carried on.
 \seq_new:N \g__izz_open_seq
 \seq_new:N \g__izz_en_lists_seq
 \seq_new:N \g__izz_ar_lists_seq
@@ -100,9 +102,10 @@
       }
   }
 
-% #1 = language, #2 = unit. A unit that does not open with an item
-% continues the item the previous unit left off in.
-\cs_new_protected:Npn \__izz_lists_resume:nn #1#2
+% #1 = language. A stretch that does not open with an item continues
+% the item the previous stretch left off in, as a further paragraph of
+% it if it opens with a paragraph to indent.
+\cs_new_protected:Npn \__izz_lists_resume:n #1
   {
     \bool_set_false:N \l__izz_nested_bool
     \seq_map_inline:cn { g__izz_#1_lists_seq }
@@ -113,9 +116,11 @@
       }
     \bool_if:NT \l__izz_nested_bool
       {
-        \int_compare:nNnF
-          { \lua_now:n { izziyah.opens_with_item ( "#1", #2 ) } } = { 1 }
-          { \item [ ] }
+        \str_case:Vn \l__izz_opening_tl
+          {
+            { plain } { \item [ ] }
+            { indent } { \item [ ] \skip_horizontal:n { \listparindent } }
+          }
       }
   }
 \cs_new_protected:Npn \__izz_list_reopen:nn #1#2 { \begin {#1} #2 }
@@ -132,50 +137,274 @@
     A~unit~ends~inside~a~group~or~an~environment.~It~is~named~above~as~
     file:line:~message.
   }
+\msg_new:nnn { izziyah } { sync }
+  {
+    \token_to_str:N \sync \c_space_tl must~stand~on~a~line~of~its~own~
+    between~two~paragraphs~or~items~of~a~unit.
+  }
 
 \int_new:N \l__izz_group_int
+\int_new:N \l__izz_units_int
+\tl_new:N \l__izz_opening_tl
+\box_new:N \l__izz_en_box
+\box_new:N \l__izz_ar_box
+\box_new:N \l__izz_heading_box
+\box_new:N \l__izz_tailpiece_box
+\box_new:N \l__izz_split_box
+\dim_new:N \l__izz_room_dim
+\dim_new:N \l__izz_notes_dim
+\dim_new:N \l__izz_height_dim
+\skip_new:N \l__izz_before_skip
+\skip_new:N \l__izz_topskip_skip
+\bool_new:N \l__izz_top_bool
+\bool_new:N \g__izz_set_bool
+\bool_new:N \g__izz_after_heading_bool
+\bool_new:N \g__izz_stuck_bool
 
-% Closes the text of every unit. TeX refuses an outer macro inside an
-% argument, so an argument left open is reported where the unit ends.
+% Closes the text of every stretch. TeX refuses an outer macro inside an
+% argument, so an argument left open is reported where the stretch ends.
 \tex_outer:D \tex_def:D \izzunitend { }
 
-% #1 = language, #2 = unit. The text is read from the content file
-% itself, so an error in it is reported at that file and line.
-\cs_new_protected:Npn \__izz_side:nn #1#2
+% Where the text of a unit may be set level with the other language. It
+% is found when the content file is read and never reaches TeX from
+% there.
+\NewDocumentCommand \sync { } { \msg_error:nn { izziyah } { sync } }
+
+% Sets one side of a stretch in a box, to be measured before it is put
+% on the page. #1 = box, #2 = language, #3 = unit, #4 = stretch,
+% #5 = distance from the last baseline to the end. The text is read from
+% the content file itself, so an error in it is reported at that file
+% and line.
+\cs_new_protected:Npn \__izz_side:Nnnnn #1#2#3#4#5
   {
-    \str_if_eq:nnTF {#1} { ar } { \izz@arabic } { \__izz_english: }
-    \lineskiplimit = - \maxdimen
-    \parindent = \c__izz_parindent_dim
-    \parskip = 0pt
-    \medskipamount = 0pt
-    \setlist { nosep, listparindent = \c__izz_parindent_dim }
-    \hrule height 0pt
-    \prevdepth = \dim_eval:n { \baselineskip - \c__izz_first_dim }
-    \@afterindentfalse \@afterheading
-    \bool_gset_true:N \g__izz_in_side_bool
-    \seq_gclear:N \g__izz_open_seq
-    \int_set:Nn \l__izz_group_int { \currentgrouplevel }
-    \__izz_lists_resume:nn {#1} {#2}
-    \lua_now:n { izziyah.enter ( "#1", #2 ) }
-    \tex_input:D \lua_now:n { izziyah.open ( "#1", #2 ) } \scan_stop:
-    \par
-    % Each list still open holds one group open.
-    \int_compare:nNnF
-      { \currentgrouplevel - \seq_count:N \g__izz_open_seq }
-      = { \l__izz_group_int }
+    \vbox_set:Nw #1
+      % A stray closing brace in the text meets this group, not the box.
+      \group_begin:
+      \str_if_eq:nnTF {#2} { ar } { \izz@arabic } { \__izz_english: }
+      % \columnwidth stays the width of the page: footnotes are set to it.
+      \hsize = \izz@columnwidth \scan_stop:
+      \linewidth = \hsize
+      \lineskiplimit = - \maxdimen
+      \parindent = \c__izz_parindent_dim
+      \parskip = 0pt
+      \medskipamount = 0pt
+      \setlist { nosep, listparindent = \c__izz_parindent_dim }
+      % The page may break between the lines of a side and nowhere above
+      % its first two, so a side that has to leave the page takes none of
+      % it. A list's own penalties would draw the break to an item, which
+      % the other side need not have.
+      \@beginparpenalty = \@M
+      \@itempenalty = \z@
+      \@endparpenalty = \z@
+      \hrule height 0pt
+      \nobreak
+      \prevdepth = \dim_eval:n { \baselineskip - \c__izz_first_dim }
+      \tl_set:Ne \l__izz_opening_tl
+        { \lua_now:n { izziyah.opening ( "#2", #3, #4 ) } }
+      \everypar { }
+      \str_if_eq:VnF \l__izz_opening_tl { indent }
+        { \@afterindentfalse \@afterheading }
+      \bool_gset_true:N \g__izz_in_side_bool
+      \seq_gclear:N \g__izz_open_seq
+      \int_set:Nn \l__izz_group_int { \currentgrouplevel }
+      \__izz_lists_resume:n {#2}
+      \lua_now:n { izziyah.enter ( "#2", #3, #4 ) }
+      \tex_input:D \lua_now:n { izziyah.open ( "#2", #3, #4 ) } \scan_stop:
+      \par
+      % Each list still open holds one group open.
+      \int_compare:nNnF
+        { \currentgrouplevel - \seq_count:N \g__izz_open_seq }
+        = { \l__izz_group_int }
+        {
+          \lua_now:n
+            {
+              izziyah.report ( "#2", #3, #4,
+                "ends~inside~a~group~or~an~environment" )
+            }
+          \msg_fatal:nn { izziyah } { open-group }
+        }
+      \__izz_lists_suspend:n {#2}
+      \lua_now:n { izziyah.leave ( ) }
+      \bool_gset_false:N \g__izz_in_side_bool
+      \dim_compare:nNnT \prevdepth > { -1000pt }
+        { \kern \dim_eval:n { #5 - \prevdepth } }
+      \group_end:
+    \vbox_set_end:
+  }
+
+% Sets both sides of a stretch. #1 = unit, #2 = stretch.
+\cs_new_protected:Npn \__izz_set_stretch:nn #1#2
+  {
+    \int_compare:nNnTF {#2} = { \lua_now:n { izziyah.count ( #1 ) } }
+      { \__izz_set_stretch:nnn {#1} {#2} { \c__izz_last_dim } }
       {
-        \lua_now:n
-          {
-            izziyah.report ( "#1", #2,
-              "ends~inside~a~group~or~an~environment" )
-          }
-        \msg_fatal:nn { izziyah } { open-group }
+        \__izz_set_stretch:nnn {#1} {#2}
+          { \baselineskip - \c__izz_first_dim }
       }
-    \__izz_lists_suspend:n {#1}
-    \lua_now:n { izziyah.leave ( ) }
-    \bool_gset_false:N \g__izz_in_side_bool
-    \dim_compare:nNnT \prevdepth > { -1000pt }
-      { \kern \dim_eval:n { \c__izz_last_dim - \prevdepth } }
+    \bool_gset_true:N \g__izz_set_bool
+  }
+\cs_new_protected:Npn \__izz_set_stretch:nnn #1#2#3
+  {
+    \__izz_side:Nnnnn \l__izz_en_box { en } {#1} {#2} {#3}
+    \__izz_side:Nnnnn \l__izz_ar_box { ar } {#1} {#2} {#3}
+    \lua_now:e
+      {
+        izziyah.measure ( #1, #2,
+          \dim_to_decimal_in_sp:n { \box_ht_plus_dp:N \l__izz_en_box },
+          \dim_to_decimal_in_sp:n { \box_ht_plus_dp:N \l__izz_ar_box },
+          \dim_to_decimal_in_sp:n { \textheight } )
+      }
+  }
+
+% Lets box #1 end at its last line if only the space under that line
+% keeps it from fitting in the room left on the page.
+\cs_new_protected:Npn \__izz_trim:N #1
+  {
+    \dim_compare:nNnT { \box_ht_plus_dp:N #1 } > \l__izz_room_dim
+      {
+        \vbox_set:Nn \l__izz_split_box { \vbox_unpack:N #1 \unkern }
+        \dim_compare:nNnF
+          { \box_ht_plus_dp:N \l__izz_split_box } > \l__izz_room_dim
+          { \box_set_eq:NN #1 \l__izz_split_box }
+      }
+  }
+
+% Sets \g__izz_stuck_bool if box #1 is taller than the room left on the
+% page and has no place to break within it.
+\cs_new_protected:Npn \__izz_check_stuck:N #1
+  {
+    \dim_compare:nNnT { \box_ht_plus_dp:N #1 } > \l__izz_room_dim
+      {
+        \group_begin:
+          \vbadness = \@M
+          \vfuzz = \c_max_dim
+          \splittopskip = 0pt
+          \splitmaxdepth = \maxdepth
+          \box_set_eq:NN \l__izz_split_box #1
+          \vbox_set_split_to_ht:NNn \l__izz_split_box \l__izz_split_box
+            { \dim_max:nn { \l__izz_room_dim } { 0pt } }
+          % Only an overfull box is this bad.
+          \int_compare:nNnT \tex_badness:D > { \@M }
+            { \bool_gset_true:N \g__izz_stuck_bool }
+        \group_end:
+      }
+  }
+
+% Starts a new page unless each side of the stretch that has been set
+% can start on this one: a side left to itself moves to the next page
+% whole and no longer starts level. #1 = height of what will stand
+% between the page so far and the stretch, #2 = height of what has to
+% follow its last line on the same page. The footnotes of the stretch
+% are counted with it, whichever line they are called from.
+\cs_new_protected:Npn \__izz_break_if_stuck:nn #1#2
+  {
+    \bool_gset_false:N \g__izz_stuck_bool
+    \dim_compare:nNnF \pagegoal = \c_max_dim
+      {
+        \dim_set:Nn \l__izz_notes_dim
+          {
+            \lua_now:e
+              {
+                izziyah.notes ( \int_eval:n { \l__izz_en_box },
+                  \int_eval:n { \l__izz_ar_box } )
+              }
+          }
+        \dim_set:Nn \l__izz_room_dim
+          { \pagegoal - \pagetotal - ( #1 ) - \l__izz_notes_dim }
+        \bool_lazy_and:nnT
+          { \dim_compare_p:nNn \l__izz_notes_dim > { 0pt } }
+          { ! \dim_compare_p:nNn \pagegoal < \textheight }
+          { \dim_sub:Nn \l__izz_room_dim { \skip \footins } }
+        \dim_compare:nNnF {#2} > { 0pt }
+          {
+            \__izz_trim:N \l__izz_en_box
+            \__izz_trim:N \l__izz_ar_box
+          }
+        \__izz_check_stuck:N \l__izz_en_box
+        \__izz_check_stuck:N \l__izz_ar_box
+        % paracol starts a new page itself when this little is left.
+        \dim_compare:nNnT { \pagegoal - \pagetotal - ( #1 ) }
+          < { 1.5 \baselineskip + 2pt }
+          { \bool_gset_true:N \g__izz_stuck_bool }
+        \dim_set:Nn \l__izz_height_dim
+          {
+            \dim_max:nn { \box_ht_plus_dp:N \l__izz_en_box }
+              { \box_ht_plus_dp:N \l__izz_ar_box }
+          }
+        % A stretch that would end on this page, even if only by losing
+        % the space under its last line, leaves it when what has to
+        % follow would not fit.
+        \bool_lazy_all:nT
+          {
+            { \dim_compare_p:nNn {#2} > { 0pt } }
+            {
+              ! \dim_compare_p:nNn
+                { \l__izz_height_dim - \c__izz_last_dim } > \l__izz_room_dim
+            }
+            {
+              \dim_compare_p:nNn { \l__izz_height_dim + #2 }
+                > \l__izz_room_dim
+            }
+          }
+          { \bool_gset_true:N \g__izz_stuck_bool }
+        \bool_if:NT \g__izz_stuck_bool { \newpage }
+      }
+  }
+
+% #1 = unit, #2 = stretch, #3 = space above it
+\cs_new_protected:Npn \__izz_stretch:nnn #1#2#3
+  {
+    \skip_set:Nn \l__izz_before_skip {#3}
+    \bool_if:NF \g__izz_set_bool { \__izz_set_stretch:nn {#1} {#2} }
+    \bool_gset_false:N \g__izz_set_bool
+    % A title keeps the stretch below it on its page. paracol reads the
+    % switch when it starts the columns.
+    \bool_set_false:N \l__izz_top_bool
+    \bool_if:NTF \g__izz_after_heading_bool
+      { \legacy_if_gset_true:n { @nobreak } }
+      {
+        \legacy_if_gset_false:n { @nobreak }
+        \__izz_break_if_stuck:nn { \l__izz_before_skip }
+          {
+            \bool_lazy_and:nnTF
+              { \int_compare_p:nNn {#1} = { \l__izz_units_int } }
+              {
+                \int_compare_p:nNn {#2}
+                  = { \lua_now:n { izziyah.count ( #1 ) } }
+              }
+              { \box_ht_plus_dp:N \l__izz_tailpiece_box }
+              { 0pt }
+          }
+        \bool_set:Nn \l__izz_top_bool
+          {
+            \g__izz_stuck_bool
+            || \dim_compare_p:nNn \pagegoal = \c_max_dim
+          }
+      }
+    % At the head of a page \topskip puts the first baseline where the
+    % middle of a page has it, for a line that starts a stretch as for
+    % one that continues it.
+    \bool_if:NT \l__izz_top_bool
+      {
+        \lua_now:e
+          {
+            izziyah.behead ( \int_eval:n { \l__izz_en_box },
+              \int_eval:n { \l__izz_ar_box } )
+          }
+      }
+    \addvspace { \l__izz_before_skip }
+    % paracol takes \topskip as it starts and sets it globally as it
+    % ends.
+    \skip_set_eq:NN \l__izz_topskip_skip \topskip
+    \skip_gset:Nn \topskip { \c__izz_first_dim }
+    \begin { paracol } { 2 }
+      \vbox_unpack_drop:N \l__izz_en_box
+      \switchcolumn
+      \vbox_unpack_drop:N \l__izz_ar_box
+    \end { paracol }
+    \skip_gset_eq:NN \topskip \l__izz_topskip_skip
+    \legacy_if_gset_false:n { @nobreak }
+    \bool_gset_false:N \g__izz_after_heading_bool
   }
 
 % Units inside a list that runs on are set closer than other units.
@@ -185,19 +414,19 @@
     \bool_lazy_and:nnTF
       { \seq_if_empty_p:N \g__izz_en_lists_seq }
       { \seq_if_empty_p:N \g__izz_ar_lists_seq }
-      { \addvspace { \c__izz_unit_skip } }
-      { \addvspace { \c__izz_item_skip } }
-    \begin { paracol } { 2 }
-      \__izz_side:nn { en } {#1}
-      \switchcolumn
-      \__izz_side:nn { ar } {#1}
-    \end { paracol }
+      { \__izz_stretch:nnn {#1} { 1 } { \c__izz_unit_skip } }
+      { \__izz_stretch:nnn {#1} { 1 } { \c__izz_item_skip } }
+    \int_step_inline:nnn { 2 } { \lua_now:n { izziyah.count ( #1 ) } }
+      { \__izz_stretch:nnn {#1} {##1} { 0pt } }
   }
 
 % -------------------------------------------------------------- Headings
 
 \tl_new:N \izz@arabictitle
 \newif \ifizz@bilingual
+\tl_new:N \l__izz_en_title_tl
+\tl_new:N \l__izz_ar_title_tl
+\dim_new:N \l__izz_prevdepth_dim
 
 % #1 = vertical alignment of the two sides, #2 = English,
 % #3 = size of the Arabic, #4 = Arabic
@@ -211,37 +440,6 @@
     \group_end:
   }
 
-% #1 = sectioning command, #2 = English title, #3 = Arabic title
-\cs_new_protected:Npn \__izz_heading:Nnn #1#2#3
-  {
-    \tl_set:Nn \izz@arabictitle {#3}
-    \global \izz@bilingualtrue
-    #1 {#2}
-    \global \izz@bilingualfalse
-    \tl_clear:N \izz@arabictitle
-  }
-
-% ---------------------------------------------------------------- Loader
-
-\int_new:N \l__izz_units_int
-\tl_new:N \l__izz_en_title_tl
-\tl_new:N \l__izz_ar_title_tl
-
-% #1 = place of the unit in the chapter
-\cs_new_protected:Npn \__izz_typeset:n #1
-  {
-    \str_case_e:nn { \lua_now:n { izziyah.kind ( #1 ) } }
-      {
-        { unit } { \__izz_unit:n {#1} }
-        { chapter } { \__izz_typeset_heading:Nn \chapter {#1} }
-        { section }
-          {
-            \Needspace* { 6 \baselineskip }
-            \__izz_typeset_heading:Nn \section {#1}
-          }
-        { closing } { \__izz_typeset_heading:Nn \addchap {#1} }
-      }
-  }
 % #1 = token list variable, #2 = language, #3 = unit. What Lua prints
 % is read as the text between the braces.
 \cs_new_protected:Npn \__izz_get_title:Nnn #1#2#3
@@ -249,26 +447,73 @@
     \exp_after:wN \tl_set:Nn \exp_after:wN #1 \exp_after:wN
       { \tex_directlua:D { izziyah.title ( "#2", #3 ) } }
   }
-\cs_new_protected:Npn \__izz_typeset_heading:Nn #1#2
+
+% #1 = sectioning command, #2 = unit
+\cs_new_protected:Npn \__izz_heading:Nn #1#2
   {
-    \seq_gclear:N \g__izz_en_lists_seq
-    \seq_gclear:N \g__izz_ar_lists_seq
     \__izz_get_title:Nnn \l__izz_en_title_tl { en } {#2}
-    \__izz_get_title:Nnn \l__izz_ar_title_tl { ar } {#2}
+    \__izz_get_title:Nnn \izz@arabictitle { ar } {#2}
     \lua_now:n { izziyah.enter ( "en", #2 ) }
-    \exp_args:NNVV \__izz_heading:Nnn #1
-      \l__izz_en_title_tl \l__izz_ar_title_tl
+    \global \izz@bilingualtrue
+    \exp_args:NV #1 \l__izz_en_title_tl
+    \global \izz@bilingualfalse
     \lua_now:n { izziyah.leave ( ) }
+    \tl_clear:N \izz@arabictitle
+    \bool_gset_true:N \g__izz_after_heading_bool
+  }
+
+% A section title stays with the start of the passage below it. Both
+% are set before either is put on the page, so the page breaks above the
+% title if the passage cannot start in the room the title leaves.
+% #1 = unit
+\cs_new_protected:Npn \__izz_section:n #1
+  {
+    \par
+    \dim_set:Nn \l__izz_prevdepth_dim { \prevdepth }
+    \vbox_set:Nn \l__izz_heading_box
+      {
+        \prevdepth = \l__izz_prevdepth_dim
+        \__izz_heading:Nn \section {#1}
+      }
+    \str_if_eq:eeT { \lua_now:n { izziyah.kind ( #1 + 1 ) } } { unit }
+      {
+        \__izz_set_stretch:nn { #1 + 1 } { 1 }
+        \__izz_break_if_stuck:nn
+          { \box_ht_plus_dp:N \l__izz_heading_box } { 0pt }
+      }
+    \vbox_unpack_drop:N \l__izz_heading_box
+  }
+
+% ---------------------------------------------------------------- Loader
+
+% #1 = place of the unit in the chapter
+\cs_new_protected:Npn \__izz_typeset:n #1
+  {
+    \str_if_eq:eeF { \lua_now:n { izziyah.kind ( #1 ) } } { unit }
+      {
+        \seq_gclear:N \g__izz_en_lists_seq
+        \seq_gclear:N \g__izz_ar_lists_seq
+      }
+    \str_case_e:nn { \lua_now:n { izziyah.kind ( #1 ) } }
+      {
+        { unit } { \__izz_unit:n {#1} }
+        { chapter } { \__izz_heading:Nn \chapter {#1} }
+        { section } { \__izz_section:n {#1} }
+        { closing } { \__izz_heading:Nn \addchap {#1} }
+      }
   }
 
 % Sets content/en/<name>.tex beside content/ar/<name>.tex and closes
-% with the tailpiece. The Arabic file gives the order of the units.
+% with the tailpiece, which is set first so that the last passage can
+% leave room for it. The Arabic file gives the order of the units.
 \NewDocumentCommand \bilingual { m }
   {
     \int_set:Nn \l__izz_units_int { \lua_now:n { izziyah.load ( "#1" ) } }
     \int_compare:nNnT \l__izz_units_int < { 0 }
       { \msg_fatal:nnn { izziyah } { units } {#1} }
+    \vbox_set:Nn \l__izz_tailpiece_box { \tailpiece }
     \int_step_inline:nn { \l__izz_units_int } { \__izz_typeset:n {##1} }
     \lua_now:n { izziyah.unload ( ) }
-    \tailpiece
+    \par
+    \vbox_unpack_drop:N \l__izz_tailpiece_box
   }
