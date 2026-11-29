@@ -34,10 +34,11 @@ REFERENCE_GLYPHS = {
 FIRST_CODE = 33
 
 # Fonts whose glyphs are not Latin text: Arabic script and ornaments.
-NON_TEXT_FONTS = ("xnsh", "fourier", "amiri")
+NON_TEXT_FONTS = ("xnsh", "fourier", "amiri", "scheherazade")
 
-# Vertical band of the page, in points, that holds body text and footnotes.
-BODY_TOP, BODY_BOTTOM = 50, 596
+# Vertical band of the page, as fractions of its height, that holds body text
+# and footnotes.
+BODY_TOP, BODY_BOTTOM = 0.077, 0.92
 FOOTNOTE_MAX_SIZE = 10.5
 
 CMAP_HEAD = (
@@ -77,6 +78,7 @@ def letters(doc: pymupdf.Document, first_page: int) -> dict[str, str]:
     streams = {"body": [], "footnotes": []}
     for page in list(doc)[first_page:]:
         lines = []
+        top, bottom = BODY_TOP * page.rect.height, BODY_BOTTOM * page.rect.height
         for block in page.get_text("dict")["blocks"]:
             for line in block.get("lines", []):
                 spans = [s for s in line["spans"] if not any(f in s["font"].lower() for f in NON_TEXT_FONTS)]
@@ -84,7 +86,7 @@ def letters(doc: pymupdf.Document, first_page: int) -> dict[str, str]:
                     continue
                 size = max(s["size"] for s in spans)
                 baseline = max(s["origin"][1] for s in spans if s["size"] == size)
-                if BODY_TOP <= baseline < BODY_BOTTOM:
+                if top <= baseline < bottom:
                     x = min(s["bbox"][0] for s in spans)
                     lines.append((round(baseline), x, size, "".join(s["text"] for s in spans)))
         for _, _, size, text in sorted(lines):

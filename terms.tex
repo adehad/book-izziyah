@@ -1,0 +1,1464 @@
+% The terminology table: every technical term of the book, defined once.
+%
+% Fields of an entry:
+%   ar        the term in Arabic
+%   translit  its transliteration
+%   en        the English rendering; a term without it is left
+%             untranslated and printed in transliteration
+%   plural    plural of the rendering, when adding an s is wrong
+%   gloss     the explanation printed in the glossary
+%   source    standard: the rendering follows the terminology standard
+%             own: the standard does not cover the term
+%   status    review: the rendering awaits the owner's decision
+%   sort      glossary sort key, when the rendering sorts wrongly
+% Any other field names a further form of the rendering, such as
+% adj, noun, verb or adv, printed by \term[adj]{key}; a field named
+% <form>-plural gives the plural of that form.
+
+% ------------------------------------------------- Rulings and their grounds
+
+\defterm{hukm}{
+  ar = حكم,
+  translit = ḥukm,
+  en = ruling,
+  gloss = {The legal status the sacred law gives to an act.},
+  source = standard,
+}
+\defterm{fard}{
+  ar = فرض,
+  translit = farḍ,
+  en = obligation,
+  adj = obligatory,
+  gloss = {An act that must be done: doing it is rewarded and leaving it without excuse is a sin. In the Maliki school it means the same as \translit{wājib}, except in the pilgrimage.},
+  source = standard,
+}
+\defterm{wajib}{
+  ar = واجب,
+  translit = wājib,
+  en = obligatory,
+  noun = obligatory act,
+  gloss = {Required by the sacred law; the same as \translit{farḍ} outside the pilgrimage, where a \translit{wājib} left out is made good by a sacrifice and a pillar cannot be.},
+  source = standard,
+}
+\defterm{rukn}{
+  ar = ركن,
+  translit = rukn,
+  en = pillar,
+  gloss = {An integral part of an act of worship, without which the act does not exist.},
+  source = standard,
+}
+\defterm{shart}{
+  ar = شرط,
+  translit = sharṭ,
+  en = condition,
+  gloss = {Something outside an act on which its obligation or its validity depends.},
+  source = standard,
+}
+\defterm{sunnah}{
+  ar = سنة,
+  translit = sunnah,
+  en = sunnah,
+  gloss = {An act the Prophet did regularly and openly without its being made obligatory; it ranks above the recommended acts.},
+  source = own,
+}
+\defterm{sunnah-muakkadah}{
+  ar = سنة مؤكدة,
+  translit = sunnah muʾakkadah,
+  en = emphasised sunnah,
+  gloss = {A sunnah whose performance is stressed, such as the \translit{witr} prayer.},
+  source = standard,
+}
+\defterm{raghibah}{
+  ar = رغيبة,
+  translit = raghībah,
+  gloss = {An act ranked below the sunnah and above the supererogatory; in the Maliki school the two \translit{rakʿah}s before the dawn prayer.},
+  source = own,
+  status = review,
+}
+\defterm{fadilah}{
+  ar = فضيلة,
+  translit = faḍīlah,
+  en = meritorious act,
+  adj = meritorious,
+  gloss = {An act that earns reward and whose omission carries no blame; ranked below the sunnah.},
+  source = own,
+}
+\defterm{mandub}{
+  ar = مندوب,
+  translit = mandūb,
+  en = recommended,
+  noun = recommended act,
+  gloss = {Called for by the sacred law without being required.},
+  source = standard,
+}
+\defterm{mustahabb}{
+  ar = مستحب,
+  translit = mustaḥabb,
+  en = desirable,
+  noun = desirable act,
+  gloss = {Liked by the sacred law without being required; in practice the same rank as the recommended.},
+  source = standard,
+}
+\defterm{nafl}{
+  ar = نفل,
+  translit = nafl,
+  en = supererogatory,
+  noun = supererogatory act,
+  gloss = {Worship offered beyond what is obligatory.},
+  source = standard,
+}
+\defterm{nafilah}{
+  ar = نافلة,
+  translit = nāfilah,
+  en = supererogatory prayer,
+  gloss = {A prayer offered beyond the obligatory ones.},
+  source = standard,
+}
+\defterm{tatawwu}{
+  ar = تطوع,
+  translit = taṭawwuʿ,
+  en = voluntary,
+  noun = voluntary act,
+  gloss = {Worship a person takes on of his own accord.},
+  source = standard,
+}
+\defterm{makruh}{
+  ar = مكروه,
+  translit = makrūh,
+  en = disliked,
+  noun = disliked act,
+  gloss = {Better left undone; leaving it is rewarded and doing it is not a sin.},
+  source = standard,
+}
+\defterm{haram}{
+  ar = حرام,
+  translit = ḥarām,
+  en = forbidden,
+  noun = prohibition,
+  gloss = {An act that must not be done: doing it is a sin.},
+  source = standard,
+}
+\defterm{jaiz}{
+  ar = جائز,
+  translit = jāʾiz,
+  en = permissible,
+  gloss = {Allowed by the sacred law.},
+  source = standard,
+}
+\defterm{mubah}{
+  ar = مباح,
+  translit = mubāḥ,
+  en = permitted,
+  gloss = {Neutral: neither doing it nor leaving it is rewarded or blamed.},
+  source = own,
+  status = review,
+}
+\defterm{halal}{
+  ar = حلال,
+  translit = ḥalāl,
+  en = lawful,
+  gloss = {Not forbidden.},
+  source = own,
+}
+\defterm{sahih}{
+  ar = صحيح,
+  translit = ṣaḥīḥ,
+  en = valid,
+  noun = validity,
+  gloss = {Fulfilling its pillars and conditions, so that the obligation is discharged.},
+  source = standard,
+}
+\defterm{batil}{
+  ar = باطل,
+  translit = bāṭil,
+  en = void,
+  verb = nullify,
+  gloss = {Of no legal effect, as though it had not been done.},
+  source = own,
+}
+\defterm{fasid}{
+  ar = فاسد,
+  translit = fāsid,
+  en = invalid,
+  gloss = {Defective in a pillar or a condition. In worship it is the same as void; in contracts some invalid ones are corrected instead of being annulled.},
+  source = own,
+  status = review,
+}
+\defterm{mubtil}{
+  ar = مبطل,
+  translit = mubṭil,
+  en = nullifier,
+  gloss = {Something that makes an act of worship void.},
+  source = standard,
+}
+\defterm{naqid}{
+  ar = ناقض,
+  translit = nāqiḍ,
+  en = nullifier,
+  gloss = {Something that ends a state of ritual purity.},
+  source = own,
+  status = review,
+}
+\defterm{mujib}{
+  ar = موجب,
+  translit = mūjib,
+  en = cause,
+  gloss = {An event that makes an act obligatory, as the causes of the ritual bath.},
+  source = own,
+  status = review,
+}
+\defterm{ada}{
+  ar = أداء,
+  translit = adāʾ,
+  en = timely performance,
+  gloss = {Doing an act of worship within its set time.},
+  source = own,
+}
+\defterm{qada}{
+  ar = قضاء,
+  translit = qaḍāʾ,
+  en = making up,
+  verb = make up,
+  gloss = {Doing an act of worship after its set time has passed.},
+  source = standard,
+}
+\defterm{iadah}{
+  ar = إعادة,
+  translit = iʿādah,
+  en = repetition,
+  verb = repeat,
+  gloss = {Doing an act of worship again because of a shortcoming in the first performance.},
+  source = own,
+}
+\defterm{niyyah}{
+  ar = نية,
+  translit = niyyah,
+  en = intention,
+  gloss = {The resolve of the heart to do a particular act of worship.},
+  source = standard,
+}
+\defterm{mukallaf}{
+  ar = مكلف,
+  translit = mukallaf,
+  en = legally responsible person,
+  adj = legally responsible,
+  gloss = {A sane person who has reached puberty and is therefore addressed by the sacred law.},
+  source = standard,
+}
+\defterm{bulugh}{
+  ar = بلوغ,
+  translit = bulūgh,
+  en = puberty,
+  gloss = {The age at which legal responsibility begins.},
+  source = standard,
+}
+\defterm{mumayyiz}{
+  ar = مميز,
+  translit = mumayyiz,
+  en = discerning,
+  gloss = {Of a child old enough to understand what is said to him and to answer sensibly.},
+  source = own,
+}
+\defterm{amd}{
+  ar = عمد,
+  translit = ʿamd,
+  en = intentional,
+  adv = intentionally,
+  gloss = {Done on purpose, knowing what one is doing.},
+  source = standard,
+}
+\defterm{sahw}{
+  ar = سهو,
+  translit = sahw,
+  en = forgetfulness,
+  gloss = {An unintended lapse, in particular one inside the prayer.},
+  source = standard,
+}
+\defterm{shakk}{
+  ar = شك,
+  translit = shakk,
+  en = doubt,
+  gloss = {Being unsure between two possibilities with neither outweighing the other.},
+  source = standard,
+}
+\defterm{udhr}{
+  ar = عذر,
+  translit = ʿudhr,
+  en = excuse,
+  gloss = {A circumstance the sacred law accepts as lifting or easing an obligation.},
+  source = standard,
+}
+\defterm{darurah}{
+  ar = ضرورة,
+  translit = ḍarūrah,
+  en = necessity,
+  gloss = {Pressing need that allows what is otherwise not allowed.},
+  source = standard,
+}
+\defterm{mashhur}{
+  ar = مشهور,
+  translit = mashhūr,
+  en = well-known position,
+  gloss = {The view within the school that is relied upon for rulings.},
+  source = own,
+}
+\defterm{ithm}{
+  ar = إثم,
+  translit = ithm,
+  en = sin,
+  gloss = {The guilt incurred by disobeying the sacred law.},
+  source = own,
+}
+\defterm{kabirah}{
+  ar = كبيرة,
+  translit = kabīrah,
+  en = major sin,
+  gloss = {A sin for which a punishment or a threat is stated in revelation.},
+  source = own,
+}
+
+% ------------------------------------------------------------- Purification
+
+\defterm{taharah}{
+  ar = طهارة,
+  translit = ṭahārah,
+  en = ritual purity,
+  act = purification,
+  gloss = {The state in which prayer is allowed, reached by removing ritual impurity and filth; also the act of reaching it.},
+  source = standard,
+}
+\defterm{tahir}{
+  ar = طاهر,
+  translit = ṭāhir,
+  en = pure,
+  gloss = {Free of filth. Pure water that has lost its natural state is pure in itself and cannot be used to purify.},
+  source = own,
+}
+\defterm{tahur}{
+  ar = طهور,
+  translit = ṭahūr,
+  en = purifying,
+  gloss = {Pure in itself and able to purify something else; said of water in its natural state.},
+  source = own,
+}
+\defterm{mutlaq}{
+  ar = ماء مطلق,
+  translit = māʾ muṭlaq,
+  en = unqualified water,
+  gloss = {Water that is called water without any qualifying word; the only water that purifies.},
+  source = own,
+}
+\defterm{najasah}{
+  ar = نجاسة,
+  translit = najāsah,
+  en = filth,
+  adj = filthy,
+  gloss = {A physical substance the sacred law holds to be unclean, such as urine or blood. It is washed off; it is not a state of the person.},
+  source = own,
+}
+\defterm{mutanajjis}{
+  ar = متنجس,
+  translit = mutanajjis,
+  en = soiled with filth,
+  gloss = {A pure thing that filth has touched.},
+  source = own,
+  status = review,
+}
+\defterm{hadath}{
+  ar = حدث,
+  translit = ḥadath,
+  en = ritual impurity,
+  gloss = {A state of the person, not a substance, that bars prayer until it is lifted by ablution, the ritual bath or \translit{tayammum}.},
+  source = own,
+}
+\defterm{hadath-asghar}{
+  ar = حدث أصغر,
+  translit = ḥadath aṣghar,
+  en = minor ritual impurity,
+  gloss = {The ritual impurity lifted by ablution.},
+  source = own,
+}
+\defterm{hadath-akbar}{
+  ar = حدث أكبر,
+  translit = ḥadath akbar,
+  en = major ritual impurity,
+  gloss = {The ritual impurity lifted by the ritual bath.},
+  source = own,
+}
+\defterm{janabah}{
+  ar = جنابة,
+  translit = janābah,
+  en = sexual impurity,
+  adj = sexually impure,
+  gloss = {The major ritual impurity that follows sexual intercourse or the emission of semen.},
+  source = own,
+  status = review,
+}
+\defterm{wudu}{
+  ar = وضوء,
+  translit = wuḍūʾ,
+  en = ablution,
+  gloss = {Washing the face, arms and feet and wiping the head, which lifts minor ritual impurity.},
+  source = own,
+}
+\defterm{ghusl}{
+  ar = غسل,
+  translit = ghusl,
+  en = ritual bath,
+  gloss = {Washing the whole body, which lifts major ritual impurity.},
+  source = standard,
+}
+\defterm{tayammum}{
+  ar = تيمم,
+  translit = tayammum,
+  gloss = {Wiping the face and hands with clean earth in place of ablution or the ritual bath when water cannot be used.},
+  source = own,
+}
+\defterm{said}{
+  ar = صعيد,
+  translit = ṣaʿīd,
+  en = clean earth,
+  gloss = {The pure surface of the ground, of whatever kind, used for \translit{tayammum}.},
+  source = own,
+}
+\defterm{mash}{
+  ar = مسح,
+  translit = masḥ,
+  en = wiping,
+  verb = wipe,
+  gloss = {Passing the wet hand over a limb or its covering.},
+  source = own,
+}
+\defterm{khuff}{
+  ar = خف,
+  translit = khuff,
+  en = leather sock,
+  gloss = {Leather footwear covering the ankles, which may be wiped over in ablution.},
+  source = own,
+}
+\defterm{jabirah}{
+  ar = جبيرة,
+  translit = jabīrah,
+  en = splint,
+  gloss = {A splint or dressing on a wound, wiped over when washing would cause harm.},
+  source = own,
+}
+\defterm{dalk}{
+  ar = دلك,
+  translit = dalk,
+  en = rubbing,
+  gloss = {Passing the hand over the limb while washing it; an obligation of ablution and of the ritual bath in the Maliki school.},
+  source = own,
+}
+\defterm{muwalah}{
+  ar = موالاة,
+  translit = muwālāh,
+  en = continuity,
+  gloss = {Performing the acts of a purification one after another without a long break.},
+  source = own,
+}
+\defterm{tartib}{
+  ar = ترتيب,
+  translit = tartīb,
+  en = sequence,
+  gloss = {Keeping the acts in their set order.},
+  source = own,
+}
+\defterm{takhlil}{
+  ar = تخليل,
+  translit = takhlīl,
+  en = combing through,
+  gloss = {Running wet fingers through the beard, or between the fingers and toes.},
+  source = own,
+  status = review,
+}
+\defterm{madmadah}{
+  ar = مضمضة,
+  translit = maḍmaḍah,
+  en = rinsing the mouth,
+  gloss = {Taking water into the mouth, swirling it and spitting it out.},
+  source = standard,
+}
+\defterm{istinshaq}{
+  ar = استنشاق,
+  translit = istinshāq,
+  en = sniffing water into the nose,
+  gloss = {Drawing water into the nostrils by breathing in.},
+  source = own,
+}
+\defterm{istinthar}{
+  ar = استنثار,
+  translit = istinthār,
+  en = blowing water out of the nose,
+  gloss = {Expelling the water that was sniffed in.},
+  source = own,
+}
+\defterm{siwak}{
+  ar = سواك,
+  translit = siwāk,
+  gloss = {A twig used to clean the teeth, and the act of cleaning them with it.},
+  source = standard,
+}
+\defterm{istinja}{
+  ar = استنجاء,
+  translit = istinjāʾ,
+  en = cleansing the private parts,
+  gloss = {Removing filth from the two passages after relieving oneself, with water or stones.},
+  source = own,
+  status = review,
+}
+\defterm{istijmar}{
+  ar = استجمار,
+  translit = istijmār,
+  en = cleansing with stones,
+  gloss = {Removing filth from the two passages with stones or the like, without water.},
+  source = own,
+  status = review,
+}
+\defterm{istibra}{
+  ar = استبراء,
+  translit = istibrāʾ,
+  en = emptying the passage,
+  gloss = {Making sure that nothing more is to come out before cleansing the private parts.},
+  source = own,
+  status = review,
+}
+\defterm{mani}{
+  ar = مني,
+  translit = manī,
+  en = semen,
+  gloss = {The fluid emitted at orgasm; its emission requires the ritual bath.},
+  source = standard,
+}
+\defterm{madhy}{
+  ar = مذي,
+  translit = madhy,
+  en = pre-seminal fluid,
+  gloss = {A thin fluid emitted on arousal; it is filth and nullifies ablution.},
+  source = standard,
+}
+\defterm{wady}{
+  ar = ودي,
+  translit = wady,
+  en = post-urinal fluid,
+  gloss = {A thick white fluid emitted after urinating; it is filth and nullifies ablution.},
+  source = own,
+}
+\defterm{hayd}{
+  ar = حيض,
+  translit = ḥayḍ,
+  en = menstruation,
+  gloss = {The monthly bleeding of a woman, during which she neither prays nor fasts.},
+  source = standard,
+}
+\defterm{nifas}{
+  ar = نفاس,
+  translit = nifās,
+  en = post-natal bleeding,
+  gloss = {The bleeding that follows childbirth; its rulings are those of menstruation.},
+  source = standard,
+}
+\defterm{istihadah}{
+  ar = استحاضة,
+  translit = istiḥāḍah,
+  en = irregular bleeding,
+  gloss = {Bleeding outside the times of menstruation and post-natal bleeding; it does not bar prayer or fasting.},
+  source = own,
+  status = review,
+}
+\defterm{istizhar}{
+  ar = استظهار,
+  translit = istiẓhār,
+  en = days of precaution,
+  gloss = {Up to three days a woman adds to her usual period when the bleeding runs on, before treating it as irregular.},
+  source = own,
+  status = review,
+}
+\defterm{ladhdhah}{
+  ar = لذة,
+  translit = ladhdhah,
+  en = pleasure,
+  gloss = {Sexual pleasure; touching with it, or seeking it, nullifies ablution.},
+  source = standard,
+}
+\defterm{jima}{
+  ar = جماع,
+  translit = jimāʿ,
+  en = sexual intercourse,
+  gloss = {Penetration, whether or not semen is emitted.},
+  source = standard,
+}
+\defterm{muqaddimat-al-jima}{
+  ar = مقدمات الجماع,
+  translit = muqaddimāt al-jimāʿ,
+  en = prelude to sexual intercourse,
+  plural = preludes to sexual intercourse,
+  gloss = {Kissing, touching and the like that lead towards intercourse.},
+  source = standard,
+}
+\defterm{mubasharah}{
+  ar = مباشرة,
+  translit = mubāsharah,
+  en = physical intimacy,
+  gloss = {Skin-to-skin contact between man and woman short of intercourse.},
+  source = standard,
+}
+\defterm{awrah}{
+  ar = عورة,
+  translit = ʿawrah,
+  en = private areas,
+  plural = private areas,
+  gloss = {The parts of the body that must be covered in prayer and before others.},
+  source = standard,
+}
+\defterm{riddah}{
+  ar = ردة,
+  translit = riddah,
+  en = apostasy,
+  gloss = {Leaving Islam after having accepted it.},
+  source = own,
+}
+
+% -------------------------------------------------------------------- Prayer
+
+\defterm{salah}{
+  ar = صلاة,
+  translit = ṣalāh,
+  en = prayer,
+  gloss = {The ritual prayer of set words and movements.},
+  source = standard,
+}
+\defterm{waqt-ikhtiyari}{
+  ar = الوقت الاختياري,
+  translit = al-waqt al-ikhtiyārī,
+  en = elective time,
+  gloss = {The part of a prayer's time in which it may be prayed without blame.},
+  source = own,
+}
+\defterm{waqt-daruri}{
+  ar = الوقت الضروري,
+  translit = al-waqt al-ḍarūrī,
+  en = time of necessity,
+  gloss = {The later part of a prayer's time, to which only a person with an excuse may delay it.},
+  source = own,
+}
+\defterm{subh}{
+  ar = الصبح,
+  translit = Ṣubḥ,
+  gloss = {The dawn prayer, of two \translit{rakʿah}s.},
+  source = own,
+}
+\defterm{zuhr}{
+  ar = الظهر,
+  translit = Ẓuhr,
+  gloss = {The midday prayer, of four \translit{rakʿah}s.},
+  source = own,
+}
+\defterm{asr}{
+  ar = العصر,
+  translit = ʿAṣr,
+  gloss = {The afternoon prayer, of four \translit{rakʿah}s.},
+  source = own,
+}
+\defterm{maghrib}{
+  ar = المغرب,
+  translit = Maghrib,
+  gloss = {The sunset prayer, of three \translit{rakʿah}s.},
+  source = own,
+}
+\defterm{isha}{
+  ar = العشاء,
+  translit = ʿIshāʾ,
+  gloss = {The night prayer, of four \translit{rakʿah}s.},
+  source = own,
+}
+\defterm{jumuah}{
+  ar = الجمعة,
+  translit = Jumuʿah,
+  en = Friday prayer,
+  gloss = {The congregational prayer that replaces the midday prayer on Friday.},
+  source = standard,
+}
+\defterm{adhan}{
+  ar = أذان,
+  translit = adhān,
+  en = call to prayer,
+  gloss = {The announcement that the time of a prayer has come.},
+  source = standard,
+}
+\defterm{iqamah}{
+  ar = إقامة,
+  translit = iqāmah,
+  gloss = {The second call, made just before the prayer begins.},
+  source = standard,
+}
+\defterm{qiblah}{
+  ar = قبلة,
+  translit = qiblah,
+  gloss = {The direction of the Kaʿbah, which the person praying faces.},
+  source = own,
+}
+\defterm{rakah}{
+  ar = ركعة,
+  translit = rakʿah,
+  gloss = {One cycle of the prayer: standing, bowing and two prostrations.},
+  source = standard,
+}
+\defterm{takbir}{
+  ar = تكبير,
+  translit = takbīr,
+  gloss = {Saying \translit{Allāhu akbar}.},
+  source = standard,
+}
+\defterm{takbirat-al-ihram}{
+  ar = تكبيرة الإحرام,
+  translit = takbīrat al-iḥrām,
+  en = opening \translit{takbīr},
+  sort = opening takbir,
+  gloss = {The \translit{takbīr} that begins the prayer.},
+  source = own,
+}
+\defterm{qiyam}{
+  ar = قيام,
+  translit = qiyām,
+  en = standing,
+  gloss = {The standing position of the prayer.},
+  source = own,
+}
+\defterm{ruku}{
+  ar = ركوع,
+  translit = rukūʿ,
+  en = bowing,
+  gloss = {Bending until the hands reach the knees.},
+  source = own,
+}
+\defterm{sujud}{
+  ar = سجود,
+  translit = sujūd,
+  en = prostration,
+  gloss = {Placing the forehead on the ground.},
+  source = own,
+}
+\defterm{julus}{
+  ar = جلوس,
+  translit = julūs,
+  en = sitting,
+  gloss = {The sitting position of the prayer.},
+  source = own,
+}
+\defterm{itidal}{
+  ar = اعتدال,
+  translit = iʿtidāl,
+  en = straightening up,
+  gloss = {Coming fully upright after bowing and after prostration.},
+  source = own,
+}
+\defterm{tumaninah}{
+  ar = طمأنينة,
+  translit = ṭumaʾnīnah,
+  en = tranquility,
+  gloss = {Letting the limbs come to rest in each position of the prayer.},
+  source = standard,
+}
+\defterm{tashahhud}{
+  ar = تشهد,
+  translit = tashahhud,
+  gloss = {The words of testimony recited in the sitting.},
+  source = own,
+}
+\defterm{taslim}{
+  ar = تسليم,
+  translit = taslīm,
+  gloss = {The salutation of peace that ends the prayer.},
+  source = standard,
+}
+\defterm{qiraah}{
+  ar = قراءة,
+  translit = qirāʾah,
+  en = recitation,
+  gloss = {Reciting the Qurʾān in the prayer.},
+  source = standard,
+}
+\defterm{jahr}{
+  ar = جهر,
+  translit = jahr,
+  en = reciting aloud,
+  gloss = {Reciting so that those nearby can hear.},
+  source = own,
+}
+\defterm{sirr}{
+  ar = سر,
+  translit = sirr,
+  en = reciting silently,
+  gloss = {Reciting with movement of the tongue, heard by no one else.},
+  source = own,
+}
+\defterm{qunut}{
+  ar = قنوت,
+  translit = qunūt,
+  gloss = {A supplication made standing in the dawn prayer.},
+  source = own,
+}
+\defterm{sujud-al-sahw}{
+  ar = سجود السهو,
+  translit = sujūd al-sahw,
+  en = prostration of forgetfulness,
+  plural = prostrations of forgetfulness,
+  gloss = {Two prostrations that make good an addition to the prayer or an omission from it.},
+  source = own,
+}
+\defterm{qabli}{
+  ar = قبلي,
+  translit = qablī,
+  en = prostration before the \translit{taslīm},
+  sort = prostration before the taslim,
+  gloss = {The prostration of forgetfulness for an omission, made before the \translit{taslīm}.},
+  source = own,
+}
+\defterm{badi}{
+  ar = بعدي,
+  translit = baʿdī,
+  en = prostration after the \translit{taslīm},
+  sort = prostration after the taslim,
+  gloss = {The prostration of forgetfulness for an addition, made after the \translit{taslīm}.},
+  source = own,
+}
+\defterm{imam}{
+  ar = إمام,
+  translit = imām,
+  en = imam,
+  gloss = {The person who leads a congregational prayer.},
+  source = own,
+}
+\defterm{mamum}{
+  ar = مأموم,
+  translit = maʾmūm,
+  en = follower,
+  gloss = {A person praying behind an imam.},
+  source = own,
+}
+\defterm{fadhdh}{
+  ar = فذ,
+  translit = fadhdh,
+  en = person praying alone,
+  plural = people praying alone,
+  gloss = {Someone who prays neither as imam nor as follower.},
+  source = own,
+}
+\defterm{masbuq}{
+  ar = مسبوق,
+  translit = masbūq,
+  en = latecomer,
+  gloss = {A follower who joins after the imam has completed one \translit{rakʿah} or more.},
+  source = own,
+}
+\defterm{jamaah}{
+  ar = جماعة,
+  translit = jamāʿah,
+  en = congregation,
+  gloss = {Two or more people praying together behind one imam.},
+  source = own,
+}
+\defterm{khutbah}{
+  ar = خطبة,
+  translit = khuṭbah,
+  en = sermon,
+  gloss = {The address given before the Friday prayer and after the festival prayers.},
+  source = standard,
+}
+\defterm{witr}{
+  ar = وتر,
+  translit = witr,
+  gloss = {A single \translit{rakʿah} prayed after the night prayer; an emphasised sunnah.},
+  source = own,
+}
+\defterm{shaf}{
+  ar = شفع,
+  translit = shafʿ,
+  gloss = {The two \translit{rakʿah}s prayed before the \translit{witr}.},
+  source = own,
+}
+\defterm{qasr}{
+  ar = قصر,
+  translit = qaṣr,
+  en = shortening,
+  verb = shorten,
+  gloss = {Praying the four-\translit{rakʿah} prayers as two on a journey.},
+  source = standard,
+}
+\defterm{jam}{
+  ar = جمع,
+  translit = jamʿ,
+  en = combining,
+  verb = combine,
+  gloss = {Praying two prayers together in the time of one of them.},
+  source = own,
+}
+\defterm{faitah}{
+  ar = فائتة,
+  translit = fāʾitah,
+  en = missed prayer,
+  gloss = {An obligatory prayer whose time has passed without its being prayed.},
+  source = own,
+}
+\defterm{dhikr}{
+  ar = ذكر,
+  translit = dhikr,
+  en = remembrance,
+  gloss = {Mentioning Allah with the tongue or the heart.},
+  source = standard,
+}
+\defterm{dua}{
+  ar = دعاء,
+  translit = duʿāʾ,
+  en = supplication,
+  gloss = {Asking Allah for something.},
+  source = standard,
+}
+\defterm{janazah}{
+  ar = جنازة,
+  translit = janāzah,
+  en = funeral prayer,
+  gloss = {The prayer over a dead Muslim; a communal obligation.},
+  source = standard,
+}
+\defterm{istisqa}{
+  ar = استسقاء,
+  translit = istisqāʾ,
+  en = prayer for rain,
+  plural = prayers for rain,
+  gloss = {The prayer offered in time of drought.},
+  source = own,
+}
+\defterm{kusuf}{
+  ar = كسوف,
+  translit = kusūf,
+  en = eclipse prayer,
+  gloss = {The prayer offered when the sun is eclipsed.},
+  source = own,
+}
+\defterm{id}{
+  ar = عيد,
+  translit = ʿīd,
+  en = festival,
+  gloss = {Either of the two yearly feasts: of breaking the fast and of sacrifice.},
+  source = own,
+  status = review,
+}
+
+% --------------------------------------------------------------------- Zakāt
+
+\defterm{zakah}{
+  ar = زكاة,
+  translit = zakāh,
+  en = zakāt,
+  gloss = {The yearly due on wealth, paid to the eight classes of recipients.},
+  source = standard,
+}
+\defterm{zakat-al-fitr}{
+  ar = زكاة الفطر,
+  translit = zakāt al-fiṭr,
+  en = Zakāt al-Fiṭr,
+  gloss = {The measure of food due from every Muslim at the end of Ramaḍān.},
+  source = standard,
+}
+\defterm{nisab}{
+  ar = نصاب,
+  translit = niṣāb,
+  gloss = {The minimum amount of wealth on which \translit{zakāt} is due.},
+  source = standard,
+}
+\defterm{hawl}{
+  ar = حول,
+  translit = ḥawl,
+  en = lunar year,
+  gloss = {The year of ownership that must pass before \translit{zakāt} is due.},
+  source = standard,
+}
+\defterm{naam}{
+  ar = نعم,
+  translit = naʿam,
+  en = livestock,
+  plural = livestock,
+  gloss = {Camels, cattle, sheep and goats.},
+  source = standard,
+}
+\defterm{rikaz}{
+  ar = ركاز,
+  translit = rikāz,
+  en = buried treasure,
+  gloss = {Wealth buried before Islam; a fifth of it is due when found.},
+  source = own,
+}
+\defterm{faqir}{
+  ar = فقير,
+  translit = faqīr,
+  en = poor,
+  plural = poor people,
+  noun = poor person,
+  gloss = {Someone who owns less than a year's provision.},
+  source = standard,
+}
+\defterm{miskin}{
+  ar = مسكين,
+  translit = miskīn,
+  en = destitute,
+  plural = destitute people,
+  noun = destitute person,
+  gloss = {Someone who owns nothing; worse off than the poor.},
+  source = standard,
+}
+\defterm{sa}{
+  ar = صاع,
+  translit = ṣāʿ,
+  gloss = {A measure of volume equal to four \translit{mudd}s.},
+  source = standard,
+}
+\defterm{mudd}{
+  ar = مد,
+  translit = mudd,
+  gloss = {A measure of volume: what two cupped hands of average size hold.},
+  source = standard,
+}
+\defterm{wasq}{
+  ar = وسق,
+  translit = wasq,
+  plural = awsuq,
+  gloss = {A measure of sixty \translit{ṣāʿ}s; five of them are the \translit{niṣāb} of crops.},
+  source = standard,
+}
+\defterm{dinar}{
+  ar = دينار,
+  translit = dīnār,
+  en = dinar,
+  gloss = {The gold coin of the sacred law.},
+  source = standard,
+}
+\defterm{dirham}{
+  ar = درهم,
+  translit = dirham,
+  en = dirham,
+  gloss = {The silver coin of the sacred law.},
+  source = standard,
+}
+
+% ------------------------------------------------------- Fasting and retreat
+
+\defterm{sawm}{
+  ar = صوم,
+  translit = ṣawm,
+  en = fasting,
+  noun = fast,
+  gloss = {Abstaining from food, drink and sexual intercourse from dawn to sunset with intention.},
+  source = standard,
+}
+\defterm{ramadan}{
+  ar = رمضان,
+  translit = Ramaḍān,
+  gloss = {The ninth month of the lunar year, whose fast is obligatory.},
+  source = standard,
+}
+\defterm{muftir}{
+  ar = مفطر,
+  translit = mufaṭṭir,
+  en = thing that breaks the fast,
+  plural = things that break the fast,
+  gloss = {Whatever ends a fast when done during the day.},
+  source = standard,
+}
+\defterm{fitr}{
+  ar = فطر,
+  translit = fiṭr,
+  en = breaking the fast,
+  gloss = {Ending the day's fast at sunset; also breaking a fast before its time.},
+  source = standard,
+}
+\defterm{suhur}{
+  ar = سحور,
+  translit = suḥūr,
+  en = pre-dawn meal,
+  gloss = {The meal taken at the end of the night before a fast.},
+  source = standard,
+}
+\defterm{yawm-al-shakk}{
+  ar = يوم الشك,
+  translit = yawm al-shakk,
+  en = day of doubt,
+  plural = days of doubt,
+  gloss = {The thirtieth of Shaʿbān when the new moon of Ramaḍān could not be sighted.},
+  source = standard,
+}
+\defterm{yawm-arafah}{
+  ar = يوم عرفة,
+  translit = yawm ʿArafah,
+  en = Day of ʿArafah,
+  sort = day of arafah,
+  gloss = {The ninth of Dhū al-Ḥijjah, when the pilgrims stand at ʿArafah.},
+  source = standard,
+}
+\defterm{kaffarah}{
+  ar = كفارة,
+  translit = kaffārah,
+  en = expiation,
+  gloss = {The act the sacred law sets to atone for a particular offence.},
+  source = standard,
+}
+\defterm{fidyah}{
+  ar = فدية,
+  translit = fidyah,
+  en = ransom,
+  gloss = {A payment or sacrifice that makes up for something left out or done wrongly.},
+  source = standard,
+}
+\defterm{itikaf}{
+  ar = اعتكاف,
+  translit = iʿtikāf,
+  en = spiritual retreat,
+  gloss = {Staying in a mosque for worship while fasting.},
+  source = standard,
+}
+
+% ---------------------------------------------------------------- Pilgrimage
+
+\defterm{hajj}{
+  ar = حج,
+  translit = ḥajj,
+  en = Hajj,
+  gloss = {The pilgrimage to Makkah in its season, obligatory once in a lifetime.},
+  source = standard,
+}
+\defterm{umrah}{
+  ar = عمرة,
+  translit = ʿumrah,
+  en = ʿUmrah,
+  sort = umrah,
+  gloss = {The lesser pilgrimage, which may be made at any time of the year.},
+  source = standard,
+}
+\defterm{ihram}{
+  ar = إحرام,
+  translit = iḥrām,
+  gloss = {Entering the state of consecration for Hajj or ʿUmrah.},
+  source = standard,
+}
+\defterm{muhrim}{
+  ar = محرم,
+  translit = muḥrim,
+  en = person in \translit{iḥrām},
+  plural = people in \translit{iḥrām},
+  sort = person in ihram,
+  gloss = {Someone who has entered the state of consecration.},
+  source = standard,
+}
+\defterm{miqat}{
+  ar = ميقات,
+  translit = mīqāt,
+  gloss = {The time, or the place, set for entering \translit{iḥrām}.},
+  source = standard,
+}
+\defterm{tawaf}{
+  ar = طواف,
+  translit = ṭawāf,
+  en = circumambulation,
+  gloss = {Going seven times round the Kaʿbah.},
+  source = standard,
+}
+\defterm{say}{
+  ar = سعي,
+  translit = saʿy,
+  gloss = {Walking seven times between Ṣafā and Marwah.},
+  source = standard,
+}
+\defterm{ifrad}{
+  ar = إفراد,
+  translit = ifrād,
+  gloss = {Performing the Hajj alone, without an ʿUmrah.},
+  source = standard,
+}
+\defterm{qiran}{
+  ar = قران,
+  translit = qirān,
+  gloss = {Performing Hajj and ʿUmrah together under one \translit{iḥrām}.},
+  source = standard,
+}
+\defterm{tamattu}{
+  ar = تمتع,
+  translit = tamattuʿ,
+  gloss = {Performing an ʿUmrah in the months of Hajj and then the Hajj in the same year.},
+  source = standard,
+}
+\defterm{hady}{
+  ar = هدي,
+  translit = hady,
+  en = sacrificial animal,
+  gloss = {An animal offered at the sanctuary during the pilgrimage.},
+  source = standard,
+}
+\defterm{tahallul}{
+  ar = تحلل,
+  translit = taḥallul,
+  en = deconsecration,
+  gloss = {Leaving the state of \translit{iḥrām}.},
+  source = standard,
+}
+
+% ------------------------------------------------- Sacrifice and slaughter
+
+\defterm{udhiyah}{
+  ar = أضحية,
+  translit = uḍḥiyah,
+  en = festival sacrifice,
+  gloss = {The animal slaughtered on the days of the Festival of Sacrifice.},
+  source = own,
+  status = review,
+}
+\defterm{aqiqah}{
+  ar = عقيقة,
+  translit = ʿaqīqah,
+  gloss = {The animal slaughtered for a newborn on the seventh day.},
+  source = own,
+}
+\defterm{dhakah}{
+  ar = ذكاة,
+  translit = dhakāh,
+  en = ritual slaughter,
+  gloss = {The slaughter that makes an animal lawful to eat.},
+  source = own,
+}
+
+% ------------------------------------------------------ Marriage and divorce
+
+\defterm{nikah}{
+  ar = نكاح,
+  translit = nikāḥ,
+  en = marriage,
+  gloss = {The contract of marriage.},
+  source = own,
+}
+\defterm{wali}{
+  ar = ولي,
+  translit = walī,
+  en = guardian,
+  gloss = {The male relative who contracts a woman's marriage; also the person in charge of a minor's affairs.},
+  source = standard,
+}
+\defterm{sadaq}{
+  ar = صداق,
+  translit = ṣadāq,
+  en = dower,
+  gloss = {What the husband gives the wife by the marriage contract.},
+  source = own,
+}
+\defterm{talaq}{
+  ar = طلاق,
+  translit = ṭalāq,
+  en = divorce,
+  gloss = {The ending of a marriage by the husband's pronouncement.},
+  source = own,
+}
+\defterm{raji}{
+  ar = رجعي,
+  translit = rajʿī,
+  en = revocable,
+  gloss = {Of a divorce after which the husband may take his wife back during the waiting period.},
+  source = own,
+}
+\defterm{bain}{
+  ar = بائن,
+  translit = bāʾin,
+  en = irrevocable,
+  gloss = {Of a divorce after which the couple can reunite only by a new contract.},
+  source = own,
+}
+\defterm{khul}{
+  ar = خلع,
+  translit = khulʿ,
+  gloss = {A divorce granted in return for compensation from the wife.},
+  source = own,
+}
+\defterm{iddah}{
+  ar = عدة,
+  translit = ʿiddah,
+  en = waiting period,
+  gloss = {The time a woman waits after divorce or her husband's death before she may remarry.},
+  source = own,
+  status = review,
+}
+\defterm{lian}{
+  ar = لعان,
+  translit = liʿān,
+  gloss = {The exchange of oaths by which a husband accuses his wife of adultery and she denies it.},
+  source = own,
+}
+\defterm{zihar}{
+  ar = ظهار,
+  translit = ẓihār,
+  gloss = {A husband's likening his wife to a woman he may never marry, which bars her to him until he expiates.},
+  source = standard,
+}
+\defterm{nafaqah}{
+  ar = نفقة,
+  translit = nafaqah,
+  en = maintenance,
+  gloss = {The food, clothing and housing a man owes his dependants.},
+  source = own,
+}
+\defterm{mahram}{
+  ar = محرم,
+  translit = maḥram,
+  en = unmarriageable kin,
+  plural = unmarriageable kin,
+  gloss = {A relative whom one may never marry.},
+  source = own,
+}
+\defterm{itq}{
+  ar = عتق,
+  translit = ʿitq,
+  en = manumission,
+  gloss = {Setting a slave free.},
+  source = own,
+}
+
+% --------------------------------------------------------------------- Trade
+
+\defterm{bay}{
+  ar = بيع,
+  translit = bayʿ,
+  en = sale,
+  gloss = {The exchange of property for a price.},
+  source = own,
+}
+\defterm{riba}{
+  ar = ربا,
+  translit = ribā,
+  en = usury,
+  gloss = {An increase or a delay that the sacred law forbids in certain exchanges.},
+  source = own,
+}
+\defterm{gharar}{
+  ar = غرر,
+  translit = gharar,
+  en = uncertainty,
+  gloss = {Not knowing whether, or what, one will receive under a contract.},
+  source = own,
+}
+\defterm{khiyar}{
+  ar = خيار,
+  translit = khiyār,
+  en = option,
+  gloss = {The right to confirm or cancel a sale within a set time.},
+  source = own,
+}
+\defterm{salam}{
+  ar = سلم,
+  translit = salam,
+  en = advance purchase,
+  gloss = {Paying now for described goods to be delivered later.},
+  source = own,
+  status = review,
+}
+\defterm{suht}{
+  ar = سحت,
+  translit = suḥt,
+  en = ill-gotten gain,
+  gloss = {Wealth earned by forbidden means.},
+  source = own,
+}
+
+% --------------------------------------------------------------- Inheritance
+
+\defterm{mirath}{
+  ar = ميراث,
+  translit = mīrāth,
+  en = inheritance,
+  gloss = {The passing of a dead person's estate to his heirs.},
+  source = own,
+}
+\defterm{warith}{
+  ar = وارث,
+  translit = wārith,
+  en = heir,
+  gloss = {A person entitled to a part of the estate.},
+  source = own,
+}
+\defterm{fard-share}{
+  ar = فرض,
+  translit = farḍ,
+  en = fixed share,
+  gloss = {One of the six fractions of an estate assigned to particular heirs in the Qurʾān.},
+  source = own,
+}
+\defterm{asabah}{
+  ar = عصبة,
+  translit = ʿaṣabah,
+  en = residuary heir,
+  gloss = {An heir, usually a male agnate, who takes what the fixed shares leave.},
+  source = own,
+}
+\defterm{hajb}{
+  ar = حجب,
+  translit = ḥajb,
+  en = exclusion,
+  verb = exclude,
+  gloss = {One heir's shutting another out of all or part of his share.},
+  source = own,
+}
+\defterm{awl}{
+  ar = عول,
+  translit = ʿawl,
+  en = proportional reduction,
+  gloss = {Reducing every fixed share in proportion when together they exceed the estate.},
+  source = own,
+  status = review,
+}
+\defterm{wasiyyah}{
+  ar = وصية,
+  translit = waṣiyyah,
+  en = bequest,
+  gloss = {A gift that takes effect on death, limited to a third of the estate.},
+  source = own,
+}
+\defterm{wala}{
+  ar = ولاء,
+  translit = walāʾ,
+  gloss = {The tie between a freed slave and the one who freed him, by which the latter may inherit.},
+  source = own,
+}
+
+% ------------------------------------------------------- Conduct and manners
+
+\defterm{tawbah}{
+  ar = توبة,
+  translit = tawbah,
+  en = repentance,
+  gloss = {Giving up a sin, regretting it and resolving not to return to it.},
+  source = own,
+}
+\defterm{ghibah}{
+  ar = غيبة,
+  translit = ghībah,
+  en = backbiting,
+  gloss = {Saying of an absent person what he would dislike, though it be true.},
+  source = standard,
+}
+\defterm{namimah}{
+  ar = نميمة,
+  translit = namīmah,
+  en = tale-bearing,
+  gloss = {Carrying one person's words to another to cause ill feeling.},
+  source = own,
+}
+\defterm{yamin}{
+  ar = يمين,
+  translit = yamīn,
+  en = oath,
+  gloss = {Swearing by Allah to do or not to do something.},
+  source = own,
+}
+\defterm{nadhr}{
+  ar = نذر,
+  translit = nadhr,
+  en = vow,
+  gloss = {Binding oneself to an act of worship that was not obligatory.},
+  source = own,
+}

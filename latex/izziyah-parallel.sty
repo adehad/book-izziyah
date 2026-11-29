@@ -1,0 +1,306 @@
+% Aligned English and Arabic columns.
+% Each language keeps its text in its own file as a sequence of units
+% with IDs; the loader joins the two files by ID and sets every unit as a
+% pair of columns that start level.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesExplPackage{izziyah-parallel}{}{}{Aligned English and Arabic columns}
+
+\RequirePackage{izziyah-base}
+\RequirePackage{enumitem}
+\RequirePackage{paracol}
+\RequirePackage{needspace}
+
+% -------------------------------------------------------------- Measures
+
+% English on the left, Arabic on the right, in equal columns. Footnotes
+% from both columns are gathered into one block at the foot of the page.
+\footnoteplacement{m}
+\setlength \columnsep { 22pt }
+\columnratio { 0.5 }
+\cs_new:Npn \izz@columnwidth { \dim_eval:n { ( \textwidth - \columnsep ) / 2 } }
+
+% Three English lines take the depth of two Arabic lines. The Arabic
+% leading is a multiple of the nominal font size, 24pt in the body.
+\dim_const:Nn \c__izz_en_leading_dim { 16pt }
+\fp_const:Nn \c__izz_ar_stretch_fp { 24 / 11 }
+% Every side of every unit puts its first baseline this far below the top
+% of the unit and ends this far below its last baseline, whatever the
+% height of the glyphs, so both first lines share a baseline.
+\dim_const:Nn \c__izz_first_dim { 16pt }
+\dim_const:Nn \c__izz_last_dim { 7pt }
+\skip_const:Nn \c__izz_unit_skip { 8pt plus 1pt }
+\skip_const:Nn \c__izz_item_skip { 4pt }
+\dim_const:Nn \c__izz_parindent_dim { 1.2em }
+
+% Arabic text at the current size, with leading in the same proportion
+% to the size as in the body.
+\cs_new_protected:Npn \izz@arabic
+  {
+    \normalfont
+    \selectlanguage { arabic }
+    \fontsize { \f@size }
+      { \fp_eval:n { \c__izz_ar_stretch_fp * \f@size } pt }
+    \selectfont
+    \emergencystretch = 3em
+    \setlist* [ enumerate, 2 ] { label = \localecounter{abjad}{enumii}. }
+    \setlist* [ enumerate, 3 ] { label = \localecounter{abjad}{enumiii}) }
+  }
+\cs_new_protected:Npn \__izz_english:
+  {
+    \fontsize { \f@size } { \c__izz_en_leading_dim } \selectfont
+  }
+
+% ----------------------------------------------------------------- Lists
+
+% A list may run across several units. At the end of a unit the lists
+% still open on that side are closed, and reopened at the start of that
+% side's next unit with the numbering carried on.
+\seq_new:N \g__izz_open_seq
+\seq_new:N \g__izz_en_lists_seq
+\seq_new:N \g__izz_ar_lists_seq
+\bool_new:N \g__izz_in_side_bool
+\bool_new:N \l__izz_nested_bool
+\tl_new:N \l__izz_env_tl
+
+\clist_map_inline:nn { enumerate, itemize }
+  {
+    \AddToHook { env / #1 / begin }
+      {
+        \bool_if:NT \g__izz_in_side_bool
+          { \seq_gput_right:Nn \g__izz_open_seq {#1} }
+      }
+    \AddToHook { env / #1 / end }
+      {
+        \bool_if:NT \g__izz_in_side_bool
+          { \seq_gpop_right:NN \g__izz_open_seq \l__izz_env_tl }
+      }
+  }
+
+\cs_new_protected:Npn \__izz_lists_suspend:n #1
+  {
+    \seq_gclear:c { g__izz_#1_lists_seq }
+    \bool_until_do:nn { \seq_if_empty_p:N \g__izz_open_seq }
+      {
+        \seq_get_right:NN \g__izz_open_seq \l__izz_env_tl
+        \str_if_eq:VnTF \l__izz_env_tl { enumerate }
+          {
+            \seq_gput_left:ce { g__izz_#1_lists_seq }
+              {
+                { enumerate }
+                { [ start = \int_eval:n { \value { \@enumctr } + 1 } ] }
+              }
+          }
+          { \seq_gput_left:cn { g__izz_#1_lists_seq } { { itemize } { } } }
+        \exp_args:NV \end \l__izz_env_tl
+      }
+  }
+
+% #2 holds the text about to be set: if it does not open with an item,
+% it continues the item the previous unit left off in.
+\cs_new_protected:Npn \__izz_lists_resume:nN #1#2
+  {
+    \bool_set_false:N \l__izz_nested_bool
+    \seq_map_inline:cn { g__izz_#1_lists_seq }
+      {
+        \bool_if:NT \l__izz_nested_bool { \item [ ] }
+        \__izz_list_reopen:nn ##1
+        \bool_set_true:N \l__izz_nested_bool
+      }
+    \bool_if:NT \l__izz_nested_bool
+      { \tl_if_head_eq_meaning:VNF #2 \item { \item [ ] } }
+  }
+\cs_new_protected:Npn \__izz_list_reopen:nn #1#2 { \begin {#1} #2 }
+
+% ----------------------------------------------------------------- Units
+
+% #1 = language, #2 = token list variable holding the text
+\cs_new_protected:Npn \__izz_side:nN #1#2
+  {
+    \str_if_eq:nnTF {#1} { ar } { \izz@arabic } { \__izz_english: }
+    \lineskiplimit = - \maxdimen
+    \parindent = \c__izz_parindent_dim
+    \parskip = 0pt
+    \medskipamount = 0pt
+    \setlist { nosep, listparindent = \c__izz_parindent_dim }
+    \hrule height 0pt
+    \prevdepth = \dim_eval:n { \baselineskip - \c__izz_first_dim }
+    \@afterindentfalse \@afterheading
+    \bool_gset_true:N \g__izz_in_side_bool
+    \seq_gclear:N \g__izz_open_seq
+    \__izz_lists_resume:nN {#1} #2
+    #2
+    \par
+    \__izz_lists_suspend:n {#1}
+    \bool_gset_false:N \g__izz_in_side_bool
+    \dim_compare:nNnT \prevdepth > { -1000pt }
+      { \kern \dim_eval:n { \c__izz_last_dim - \prevdepth } }
+  }
+
+% Units inside a list that runs on are set closer than other units.
+\cs_new_protected:Npn \__izz_unit:n #1
+  {
+    \par
+    \bool_lazy_and:nnTF
+      { \seq_if_empty_p:N \g__izz_en_lists_seq }
+      { \seq_if_empty_p:N \g__izz_ar_lists_seq }
+      { \addvspace { \c__izz_unit_skip } }
+      { \addvspace { \c__izz_item_skip } }
+    \begin { paracol } { 2 }
+      \exp_args:Nnc \__izz_side:nN { en } { g__izz_en_#1_tl }
+      \switchcolumn
+      \exp_args:Nnc \__izz_side:nN { ar } { g__izz_ar_#1_tl }
+    \end { paracol }
+  }
+
+% -------------------------------------------------------------- Headings
+
+\tl_new:N \izz@arabictitle
+\newif \ifizz@bilingual
+
+% #1 = vertical alignment of the two sides, #2 = English,
+% #3 = size of the Arabic, #4 = Arabic
+\cs_new_protected:Npn \izz@headpair #1#2#3#4
+  {
+    \parbox [#1] { \izz@columnwidth } { \raggedright #2 }
+    \hfill
+    \group_begin:
+      #3 \izz@arabic \bfseries
+      \parbox [#1] { \izz@columnwidth } { \raggedright #4 }
+    \group_end:
+  }
+
+% #1 = sectioning command, #2 = English title, #3 = Arabic title
+\cs_new_protected:Npn \__izz_heading:Nnn #1#2#3
+  {
+    \tl_set:Nn \izz@arabictitle {#3}
+    \global \izz@bilingualtrue
+    #1 {#2}
+    \global \izz@bilingualfalse
+    \tl_clear:N \izz@arabictitle
+  }
+
+% ---------------------------------------------------------------- Loader
+
+\msg_new:nnn { izziyah } { no-file }
+  { Content~file~'#1'~not~found. }
+\msg_new:nnn { izziyah } { stray-text }
+  { '#1'~has~text~before~its~first~unit. }
+\msg_new:nnn { izziyah } { duplicate-unit }
+  { Unit~'#2'~is~defined~twice~(second~time~in~'#1'). }
+\msg_new:nnn { izziyah } { missing-unit }
+  { Unit~'#1'~of~'#2'~has~no~#3~side.~Add~it~to~the~#3~file. }
+\msg_new:nnn { izziyah } { kind-mismatch }
+  { Unit~'#1'~is~a~#2~in~Arabic~but~a~#3~in~English. }
+
+\tl_const:Nn \c__izz_content_tl { content }
+\tl_new:N \l__izz_file_tl
+\tl_new:N \l__izz_body_tl
+\seq_new:N \l__izz_chunks_seq
+\seq_new:N \l__izz_en_ids_seq
+\seq_new:N \l__izz_ar_ids_seq
+\seq_new:N \l__izz_title_seq
+
+% The markers that open a unit in a content file, by kind of unit.
+\clist_const:Nn \c__izz_kinds_clist { chapter, section, closing, unit }
+
+% #1 = language, #2 = file name without extension
+\cs_new_protected:Npn \__izz_read:nn #1#2
+  {
+    \file_get:nnNF { \c__izz_content_tl / #1 / #2 .tex } { } \l__izz_file_tl
+      {
+        \msg_fatal:nne { izziyah } { no-file }
+          { \c__izz_content_tl / #1 / #2 .tex }
+      }
+    \clist_map_inline:Nn \c__izz_kinds_clist
+      {
+        \exp_args:NNc \tl_replace_all:Nnn \l__izz_file_tl { ##1 }
+          { \__izz_marker: { ##1 } }
+      }
+    \seq_set_split:NnV \l__izz_chunks_seq { \__izz_marker: } \l__izz_file_tl
+    \seq_pop_left:NN \l__izz_chunks_seq \l__izz_body_tl
+    \tl_remove_all:Nn \l__izz_body_tl { \par }
+    \tl_if_blank:VF \l__izz_body_tl
+      { \msg_fatal:nnn { izziyah } { stray-text } { #1 / #2 .tex } }
+    \seq_clear:c { l__izz_#1_ids_seq }
+    \seq_map_inline:Nn \l__izz_chunks_seq
+      { \__izz_store:nnnnw {#1} { #1 / #2 .tex } ##1 \q_stop }
+  }
+
+% #1 = language, #2 = file, #3 = kind, #4 = ID, #5 = text
+\cs_new_protected:Npn \__izz_store:nnnnw #1#2#3#4#5 \q_stop
+  {
+    \tl_if_exist:cT { g__izz_#1_#4_tl }
+      { \msg_fatal:nnnn { izziyah } { duplicate-unit } {#2} {#4} }
+    \tl_set:Nn \l__izz_body_tl {#5}
+    \str_if_eq:nnF {#3} { unit }
+      {
+        \seq_set_split:NnV \l__izz_title_seq { \par } \l__izz_body_tl
+        \seq_remove_all:Nn \l__izz_title_seq { }
+        \seq_get_left:NN \l__izz_title_seq \l__izz_body_tl
+      }
+    \tl_trim_spaces:N \l__izz_body_tl
+    \bool_while_do:nn { \tl_if_head_eq_meaning_p:VN \l__izz_body_tl \par }
+      {
+        \tl_set:Ne \l__izz_body_tl
+          { \exp_not:o { \exp_after:wN \use_none:n \l__izz_body_tl } }
+        \tl_trim_spaces:N \l__izz_body_tl
+      }
+    \tl_new:c { g__izz_#1_#4_tl }
+    \tl_gset_eq:cN { g__izz_#1_#4_tl } \l__izz_body_tl
+    \tl_const:cn { c__izz_#1_#4_kind_tl } {#3}
+    \seq_put_right:cn { l__izz_#1_ids_seq } {#4}
+  }
+
+\cs_new_protected:Npn \__izz_typeset:n #1
+  {
+    \str_case_e:nn { \tl_use:c { c__izz_ar_#1_kind_tl } }
+      {
+        { unit } { \__izz_unit:n {#1} }
+        { chapter } { \__izz_typeset_heading:Nn \chapter {#1} }
+        { section }
+          {
+            \Needspace* { 6 \baselineskip }
+            \__izz_typeset_heading:Nn \section {#1}
+          }
+        { closing } { \__izz_typeset_heading:Nn \addchap {#1} }
+      }
+  }
+\cs_new_protected:Npn \__izz_typeset_heading:Nn #1#2
+  {
+    \seq_gclear:N \g__izz_en_lists_seq
+    \seq_gclear:N \g__izz_ar_lists_seq
+    \exp_args:NNvv \__izz_heading:Nnn #1
+      { g__izz_en_#2_tl } { g__izz_ar_#2_tl }
+  }
+
+% Sets content/en/<name>.tex beside content/ar/<name>.tex and closes
+% with the tailpiece. The Arabic file gives the order of the units.
+\NewDocumentCommand \bilingual { m }
+  {
+    \__izz_read:nn { en } {#1}
+    \__izz_read:nn { ar } {#1}
+    \seq_map_inline:Nn \l__izz_en_ids_seq
+      {
+        \tl_if_exist:cF { g__izz_ar_##1_tl }
+          {
+            \msg_fatal:nnnnn { izziyah } { missing-unit }
+              {##1} {#1} { Arabic }
+          }
+      }
+    \seq_map_inline:Nn \l__izz_ar_ids_seq
+      {
+        \tl_if_exist:cF { g__izz_en_##1_tl }
+          {
+            \msg_fatal:nnnnn { izziyah } { missing-unit }
+              {##1} {#1} { English }
+          }
+        \tl_if_eq:ccF { c__izz_ar_##1_kind_tl } { c__izz_en_##1_kind_tl }
+          {
+            \msg_fatal:nnnee { izziyah } { kind-mismatch } {##1}
+              { \tl_use:c { c__izz_ar_##1_kind_tl } }
+              { \tl_use:c { c__izz_en_##1_kind_tl } }
+          }
+      }
+    \seq_map_inline:Nn \l__izz_ar_ids_seq { \__izz_typeset:n {##1} }
+    \tailpiece
+  }

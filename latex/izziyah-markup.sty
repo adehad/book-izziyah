@@ -27,8 +27,21 @@
 \NewDocumentCommand \work { m } { \__izz_translit:n {#1} }
 \ExplSyntaxOff
 
-% Arabic-script text.
-\NewDocumentCommand\arabicphrase{m}{\foreignlanguage{arabic}{#1}}
+% Words supplied by the editor of the Arabic edition, such as the title
+% of a section the author left untitled.
+\NewDocumentCommand\editorial{m}{[#1]}
+
+% A gloss by al-Sharnubi inside the Arabic text. Printed in brackets when
+% the class is loaded with the glosses option, otherwise dropped together
+% with the space before it.
+\@ifundefined{ifizz@glosses}{\newif\ifizz@glosses}{}
+\NewDocumentCommand\gloss{+m}{%
+  \ifizz@glosses
+    {\fontsize{0.8\dimexpr\f@size pt\relax}{\f@baselineskip}\selectfont[#1]}%
+  \else
+    \ifhmode\unskip\fi
+  \fi
+}
 
 % Qur'an citation: \quran{25:48} for surah and ayah, \quran{87} for a
 % whole surah.
@@ -42,8 +55,8 @@
 % The basmala, displayed on a line of its own.
 \NewDocumentCommand\basmala{}{%
   \par
-  {\centering\huge
-   \arabicphrase{بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ}\par}%
+  {\centering\LARGE
+   \foreignlanguage{arabic}{بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ}\par}%
   \addvspace{\medskipamount}%
 }
 

@@ -7,15 +7,15 @@
 \RequirePackage{tikz}
 \usetikzlibrary{calc}
 
-% Two 6in by 9in panels joined by the spine.
+% Two panels of the trim size joined by the spine.
 \newlength\coverpanelwidth
-\setlength\coverpanelwidth{6in}
+\setlength\coverpanelwidth{\trimwidth}
 \newlength\coverspinewidth
 \setlength\coverspinewidth{1.24in}
 
 \RequirePackage[
   paperwidth=\dimexpr 2\coverpanelwidth + \coverspinewidth\relax,
-  paperheight=9in,
+  paperheight=\trimheight,
   margin=0pt,
 ]{geometry}
 

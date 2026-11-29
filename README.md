@@ -1,12 +1,15 @@
-# Al-Muqaddimah al-Izziyyah (English)
+# Al-Muqaddimah al-Izziyyah (English and Arabic)
 
-LaTeX source for the English translation of *Al Muqaddimah al-Izziyyah lil-Jama'at al-Azhariyyah*, a Maliki fiqh text by Abu al-Hasan ali al-Maliki Ash-shadhili, translated and annotated by Y.A. Quadri and I.O. Oloyede.
+LaTeX source for a bilingual edition of *Al Muqaddimah al-Izziyyah lil-Jama'at al-Azhariyyah*, a Maliki fiqh text by Abu al-Hasan ali al-Maliki Ash-shadhili.
+The English translation and notes are by Y.A. Quadri and I.O. Oloyede.
+Each page sets the English on the left and the Arabic on the right, with every passage starting level with its counterpart.
 
-The text starts from the 2012 typeset edition and corrects it against the Arabic matn.
+The English starts from the 2012 typeset edition and corrects it against the Arabic matn.
 
 ## Build
 
 You need LuaLaTeX and `latexmk` from TeX Live or MiKTeX.
+Run the commands from the repository root, because the Arabic font and the content files are found by relative path.
 
 | Command | Result |
 | --- | --- |
@@ -16,22 +19,62 @@ You need LuaLaTeX and `latexmk` from TeX Live or MiKTeX.
 
 `latexmkrc` selects the engine, the output directory and the search path for the class files.
 
+### Class options
+
+| Option | Effect |
+| --- | --- |
+| `glosses` | prints the text marked `\gloss{...}` in the Arabic, in brackets and smaller type |
+| `review` | makes the glossary list the whole terminology table, mark the entries under review and name the source of each rendering |
+
+Set them in `izziyah.tex`, for example `\documentclass[glosses]{izziyah}`.
+
 ## Layout
 
 ```text
 izziyah.tex          book: the order of the parts
 cover.tex            cover spread: back cover blurb
 metadata.tex         title, author, translators, publisher, ISBN
+terms.tex            terminology table
 content/
-  frontmatter/       publisher note, disclaimer, preface, introduction
-  chapters/          one file per chapter
+  en/                English side of the bilingual chapters
+  ar/                Arabic side of the bilingual chapters
+  frontmatter/       English-only front matter
+  chapters/          chapters that are still English only
+fonts/               Scheherazade New and its licence
 latex/
-  izziyah.cls        book layout
-  izziyah-cover.cls  cover layout
-  izziyah-markup.sty semantic markup used by the content files
-  izziyah-base.sty   fonts, languages, metadata, title block
+  izziyah.cls           book layout
+  izziyah-cover.cls     cover layout
+  izziyah-parallel.sty  aligned columns and the loader that pairs the two languages
+  izziyah-terms.sty     terminology macros and the glossary
+  izziyah-markup.sty    semantic markup used by the content files
+  izziyah-base.sty      fonts, languages, trim size, metadata, title block
 tools/               maintenance scripts
 ```
+
+## Page design
+
+| Property | Value |
+| --- | --- |
+| Trim size | 7in by 10in |
+| Bilingual text block | 5.7in wide, two equal columns, 22pt apart |
+| English-only text block | 4.6in wide |
+| English | Alegreya, 11pt on 16pt leading in the columns |
+| Arabic | Scheherazade New, 14.3pt on 24pt leading |
+| Footnotes | one block across the foot of the page |
+
+Three English lines take the depth of two Arabic lines.
+Both sides of a unit put their first baseline at the same height, so a unit starts level, and each side keeps its own even leading below that.
+A unit ends where its longer side ends, and the next unit starts 8pt below that, or 4pt when a list runs across the two units.
+
+A unit longer than the space left on the page continues in both columns on the next page.
+The two columns break independently, so a short side can finish on the first page while the long side runs on.
+Keep units small, one paragraph or one list item, and the columns stay close.
+
+A chapter set with `\bilingual` uses the full text block.
+Any other chapter is English only and uses the narrow one.
+
+Footnotes are the translators' notes.
+Notes called from either column are numbered in one sequence and gathered at the foot of the page.
 
 ## Writing content
 
@@ -40,30 +83,138 @@ They hold no fonts, sizes, spacing or line breaks.
 
 Write one sentence per line, so a diff shows the sentence that changed.
 
+### Bilingual chapters
+
+A bilingual chapter is two files with the same name, `content/en/<name>.tex` and `content/ar/<name>.tex`.
+`\bilingual{<name>}` in `izziyah.tex` sets them side by side and closes the chapter with the tailpiece.
+
+Each file is a sequence of units.
+A unit starts at a marker that carries its ID and runs to the next marker.
+
+| Marker | Unit |
+| --- | --- |
+| `\chapter{id}` | title of a numbered chapter |
+| `\closing{id}` | title of the unnumbered chapter that closes the book |
+| `\section{id}` | title of a section |
+| `\unit{id}` | a passage of text |
+
+The two files are joined by ID.
+
+- The Arabic file sets the order. The order of the units in the English file does not matter, though keeping it the same makes the files easier to compare.
+- Every ID must occur once in each file, with the same marker. An ID that is missing on one side, occurs twice, or is a title on one side and a passage on the other stops the build with an error that names it.
+- IDs are unique across the whole book. Start each with the chapter's name and describe the passage, such as `fasting.intention.overnight`. Do not number them, so that adding a unit never renames another.
+- A passage that exists in one language only still needs its marker in the other file, followed by nothing.
+- When one English passage answers two Arabic paragraphs, or the reverse, keep them in one unit and separate the paragraphs with a blank line.
+
+`content/ar/example.tex`:
+
+```latex
+\chapter{example}
+الباب الرابع في الصوم
+
+\unit{example.pillars}
+وللصوم ثلاثة أركان:
+
+\unit{example.pillars.restraint}
+الأول: الإمساك عن المفطرات.
+
+\unit{example.pillars.intention}
+الثاني: النية، ويشترط فيها أن تكون:
+
+\unit{example.intention.specific}
+\begin{enumerate}
+\item
+  معينة.
+
+\unit{example.intention.overnight}
+\item
+  مُبيتة، فلا تصح نهارا.
+\end{enumerate}
+
+\section{example.recommended}
+فصل \editorial{في مستحبات الصوم}
+
+\unit{example.recommended.acts}
+يُستحب تقديم الفطر.
+```
+
+`content/en/example.tex`:
+
+```latex
+\chapter{example}
+Fasting
+
+\unit{example.pillars}
+\Term{sawm} has three \terms{rukn}:
+
+\unit{example.pillars.restraint}
+\begin{enumerate}
+\item
+  Restraint from \terms{muftir}.
+
+\unit{example.pillars.intention}
+\item
+  \Term{niyyah}.
+
+\unit{example.intention.specific}
+  It is a \term{shart} that the \term{niyyah} must be specific.
+
+\unit{example.intention.overnight}
+  The \term{niyyah} should be made before day-break.\footnote{That is, during the night.}
+\end{enumerate}
+
+\section{example.recommended}
+Other provisions
+
+\unit{example.recommended.acts}
+It is \term{mustahabb} to hasten the \term{fitr}.
+```
+
+#### Lists across units
+
+A list may run across several units, and the two languages need not agree on what is a list.
+In the example the English numbers the three pillars and the Arabic does not, while the Arabic numbers the conditions of the intention and the English does not.
+
+- Put the marker before `\item` to make the item a unit of its own.
+- Put the marker inside an item to split the item: the text after the marker continues the item without a new number.
+- Keep `\begin{...}` in the same unit as its first `\item`, and `\end{...}` in the same unit as its last.
+- A list inside a single unit needs none of this.
+
+#### Arabic text
+
+Write the Arabic as plain Unicode in reading order.
+Digits typed with the Latin digits print as Arabic-Indic numerals, and `enumerate` numbers its items the same way, so do not type item numbers.
+
+| Markup | Meaning |
+| --- | --- |
+| `\editorial{...}` | words supplied by the editor of the Arabic edition, such as the title of an untitled section; printed in square brackets |
+| `\gloss{...}` | a gloss by al-Sharnubi within the text; printed only under the `glosses` option |
+
 ### Inline markup
 
 | Markup | Meaning |
 | --- | --- |
-| `\translit{ṭarīqah}` | transliterated Arabic: a term, phrase or name |
+| `\term{key}` and its variants | technical term, printed from the terminology table |
+| `\translit{ṭarīqah}` | transliterated Arabic that is not in the table: a phrase or a name |
 | `\work{Ar-Risālah}` | title of a book or other work |
 | `\quran{25:48}`, `\quran{87}` | Qur'an citation by surah and ayah, or by surah |
 | `\enquote{...}` | quotation |
 | `\emph{...}` | emphasis |
 | `\footnote{...}` | translators' note |
-| `\arabicphrase{...}` | text in Arabic script |
 
 ### Block markup
 
 | Markup | Meaning |
 | --- | --- |
-| `\chapter{...}`, `\section{...}` | chapter and section headings |
-| `enumerate` | numbered list, up to three levels: `1.`, `a)`, `i.` |
+| `enumerate`, `itemize` | numbered and bulleted lists, up to three levels |
 | `\leadin{...}` | sentence that introduces the list after it |
 | `\basmala` | the basmala in Arabic script |
 | `\invocation{...}` | opening invocation above the first paragraph |
 | `\signed{A, B}` | signatories at the end of a part |
-| `\tailpiece` | ornament that closes a chapter |
+| `\tailpiece` | ornament that closes an English-only chapter |
 | `aboutpublisher`, `disclaimer` | the publisher's front-matter notices |
+
+English-only parts use `\chapter{Title}` and `\section{Title}` with the title as the argument, and are read with `\input`.
 
 ### Metadata and generated pages
 
@@ -73,16 +224,66 @@ Write one sentence per line, so a diff shows the sentence that changed.
 | `\bookdata{key}` | prints one metadata value |
 | `\maketitle`, `\makeimprint` | title page and copyright page, built from the metadata |
 | `\openingpage{...}` | page that carries only the given content |
+| `\printglossary` | the glossary |
 | `cover` | cover spread; its body is the back cover blurb |
+
+## Terminology
+
+`terms.tex` defines every technical term once.
+The English text names a term by its key and the class prints the rendering from the table, so a term cannot be translated two ways.
+A key that is not in the table stops the build.
+
+```latex
+\defterm{qada}{
+  ar = قضاء,
+  translit = qaḍāʾ,
+  en = making up,
+  verb = make up,
+  gloss = {Doing an act of worship after its set time has passed.},
+  source = standard,
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `ar` | the term in Arabic |
+| `translit` | its transliteration |
+| `en` | the English rendering; a term without it stays untranslated and prints as its transliteration in italics |
+| `plural` | plural of the rendering, when adding an s is wrong |
+| `gloss` | the explanation printed in the glossary |
+| `source` | `standard` when the rendering follows the terminology standard, `own` when the standard does not cover the term |
+| `status` | `review` marks a rendering that awaits a decision |
+| `sort` | glossary sort key, when the rendering contains markup |
+| any other name | a further form of the rendering, such as `adj`, `noun`, `verb` or `adv`; `<form>-plural` gives its plural |
+
+`ar`, `translit`, `gloss` and `source` are required.
+
+| Markup | Prints |
+| --- | --- |
+| `\term{qada}` | making up |
+| `\Term{qada}` | Making up |
+| `\terms{rukn}`, `\Terms{rukn}` | pillars, Pillars |
+| `\term[verb]{qada}` | make up |
+| `\terms[noun]{wajib}` | obligatory acts |
+| `\term*{madhy}` | pre-seminal fluid (*madhy*) |
+| `\termtranslit{qada}` | *qaḍāʾ* |
+
+When the sentence needs a form the table lacks, add the form to the entry instead of typing the word.
+
+The renderings and the transliteration style follow the owner's terminology standard, a bilingual edition of *Tadrīb al-Sālik*.
+Two renderings are fixed by this book: `najasah` is filth, a substance, and `hadath` is ritual impurity, a state of the person.
+
+The glossary lists the terms the text has used, in the alphabetical order of their English renderings, each with its transliteration, its Arabic and its gloss.
+Untranslated terms sort by their transliteration.
 
 ## Relation to the printed edition
 
 The printed edition has typos, repeated paragraphs, missing passages and rulings that the English gets wrong.
-The source corrects these against a vocalised edition of the Arabic matn, so the wording no longer matches the printed edition.
+The source corrects these against a vocalised edition of the Arabic matn, and prints technical terms from the terminology table, so the wording no longer matches the printed edition.
 The history keeps the printed text as its own commit, so `git diff` against it shows every correction.
 
 The PDF of the printed edition is not in the repository.
-If you have it, `tools/compare_text.py` lists every wording difference between it and the built book:
+If you have it, `tools/compare_text.py` lists every wording difference between it and the English of the built book:
 
 ```sh
 uv run tools/compare_text.py path/to/edition.pdf
@@ -92,10 +293,8 @@ Punctuation is normalised in three ways: straight quotes become `\enquote`, a sp
 
 ## Fonts
 
-| Use | Font |
-| --- | --- |
-| Text | TeX Gyre Termes |
-| Arabic script | Amiri |
-| Ornament | Fourier ornaments |
-
-All three ship with TeX Live and MiKTeX.
+| Use | Font | Source |
+| --- | --- | --- |
+| English | Alegreya | TeX Live and MiKTeX |
+| Arabic | Scheherazade New | `fonts/ScheherazadeNew`, under the SIL Open Font License in that directory |
+| Ornament | Fourier ornaments | TeX Live and MiKTeX |

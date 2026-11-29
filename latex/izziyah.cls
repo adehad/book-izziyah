@@ -1,10 +1,19 @@
-% Book layout: trim size, type area, headings, running heads, contents,
-% footnotes, lists and the front-matter pages built from the metadata.
+% Book layout: trim size, type area, the aligned English and Arabic
+% columns' headings, running heads, contents, footnotes, lists and the
+% front-matter pages built from the metadata.
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesClass{izziyah}
 
+\newif\ifizz@glosses
+\newif\ifizz@review
+\DeclareKeys{
+  glosses.if = izz@glosses,
+  review.if = izz@review,
+}
+\ProcessKeyOptions
+
 \LoadClass[
-  fontsize=12pt,
+  fontsize=11pt,
   twoside,
   open=right,
   cleardoublepage=empty,
@@ -14,19 +23,41 @@
 ]{scrbook}
 
 \RequirePackage{izziyah-markup}
+\RequirePackage{izziyah-terms}
 
 % ------------------------------------------------------------ Type area
 
-\RequirePackage[
-  paperwidth=6in,
-  paperheight=9in,
-  textwidth=4.5in,
-  hcentering,
-  top=63pt,
-  lines=34,
-  headsep=17.5pt,
-  footskip=52.5pt,
-]{geometry}
+% Bilingual chapters use the full measure; English-only parts use a
+% narrower one that keeps the line length readable.
+\newcommand*\izz@bilingualmeasure{5.7in}
+\newcommand*\izz@monolingualmeasure{4.6in}
+\newcommand*\izz@typearea{%
+  hcentering, top=0.85in, lines=43, headheight=20pt, headsep=12pt,
+  footskip=38pt}
+
+\RequirePackage[paperwidth=\trimwidth, paperheight=\trimheight]{geometry}
+\edef\izz@tempa{\noexpand\geometry{%
+  textwidth=\izz@bilingualmeasure, \izz@typearea}}
+\izz@tempa
+
+\newif\ifizz@wide \izz@widetrue
+\newcommand*\izz@usewide{%
+  \ifizz@wide\else\restoregeometry\global\izz@widetrue\fi}
+\newcommand*\izz@usenarrow{%
+  \ifizz@wide
+    \edef\izz@tempa{\noexpand\newgeometry{%
+      textwidth=\izz@monolingualmeasure, \izz@typearea}}%
+    \izz@tempa
+    \global\izz@widefalse
+  \fi}
+
+% A chapter set by \bilingual takes the full measure; any other chapter
+% is English only.
+\newcommand*\izz@choosemeasure{%
+  \ifizz@bilingual\izz@usewide\else\izz@usenarrow\fi}
+\AddToHook{cmd/chapter/before}{\izz@choosemeasure}
+\AddToHook{cmd/addchap/before}{\izz@choosemeasure}
+\AddToHook{begindocument/end}{\izz@usenarrow}
 
 \frenchspacing
 \raggedbottom
@@ -39,14 +70,28 @@
 
 % ------------------------------------------------- Running heads, folios
 
-\RequirePackage[automark, headsepline=false]{scrlayer-scrpage}
+\RequirePackage[headsepline=false]{scrlayer-scrpage}
 \clearpairofpagestyles
-\lehead{\headmark}
+\lehead{\izz@englishhead}
+\rohead{\normalfont\foreignlanguage{arabic}{\izz@arabichead}}
 \ofoot*{\pagemark}
-\automark{chapter}
 \renewcommand*\chaptermarkformat{\chapapp~\thechapter\enspace}
+% Left pages carry the English chapter title, right pages the Arabic one.
+% The titles are kept in macros because marks set outside the bilingual
+% columns do not reach the pages that paracol builds.
+\newcommand*\izz@englishhead{}
+\newcommand*\izz@arabichead{}
+\renewcommand*\chaptermark[1]{%
+  \protected@xdef\izz@englishhead{%
+    \Ifnumbered{chapter}{\chaptermarkformat}{}\unexpanded{#1}}%
+  \global\let\izz@arabichead\izz@arabictitle
+}
 \setkomafont{pageheadfoot}{\normalfont\itshape}
 \setkomafont{pagenumber}{\normalfont}
+
+% The page is built with whatever language was current when it filled up,
+% which is Arabic whenever the break falls in the Arabic column.
+\AddToHook{build/page/reset}{\selectlanguage{british}}
 
 % Front matter carries neither running heads nor folios.
 \AddToHook{cmd/frontmatter/after}{%
@@ -66,17 +111,17 @@
 \setkomafont{disposition}{\normalfont\bfseries}
 \RedeclareSectionCommand[
   font=\LARGE,
-  prefixfont=\LARGE,
-  beforeskip=44pt,
+  prefixfont=\Large,
+  beforeskip=30pt,
   innerskip=4pt,
-  afterskip=28pt,
+  afterskip=24pt,
   afterindent=false,
 ]{chapter}
 \renewcommand*\chapterformat{\chapapp~\thechapter}
 \RedeclareSectionCommand[
   font=\normalfont\itshape\large,
-  beforeskip=20pt plus 4pt minus 2pt,
-  afterskip=10pt plus 1pt,
+  beforeskip=18pt plus 4pt minus 2pt,
+  afterskip=8pt plus 1pt,
   afterindent=false,
 ]{section}
 \renewcommand*\raggedsection{\raggedright}
@@ -102,16 +147,40 @@
 % ---------------------------------------------------------------- Lists
 
 \RequirePackage{enumitem}
+\newcommand*\izz@listindent{1.9em}
 \setlist{
   listparindent=0pt,
   parsep=0.45\baselineskip,
   itemsep=0.3\baselineskip,
   topsep=0.6\baselineskip,
+  leftmargin=\izz@listindent,
+  labelsep=0.5em,
 }
-\SetEnumitemKey{nested}{itemsep=-0.1\baselineskip, topsep=0.3\baselineskip}
-\setlist[enumerate,1]{label=\arabic*., leftmargin=2.4em, labelsep=0.5em}
-\setlist[enumerate,2]{label=\alph*), leftmargin=2.2em, labelsep=0.5em, nested}
-\setlist[enumerate,3]{label=\roman*., leftmargin=1.9em, labelsep=0.5em, nested}
+\SetEnumitemKey{nested}{itemsep=0.1\baselineskip, topsep=0.3\baselineskip}
+\setlist[enumerate,1]{label=\arabic*.}
+\setlist[enumerate,2]{label=\alph*), nested}
+\setlist[enumerate,3]{label=\roman*., nested}
+\setlist[itemize,2]{nested}
+\setlist[itemize,3]{nested}
+
+% ------------------------------------------------------- Paired headings
+
+\RequirePackage{izziyah-parallel}
+
+\renewcommand\chapterlineswithprefixformat[3]{%
+  \ifx\izz@arabictitle\@empty
+    #2#3%
+  \else
+    \izz@headpair{b}{#2#3}{\Large}{\izz@arabictitle}%
+  \fi
+}
+\renewcommand\sectionlinesformat[4]{%
+  \ifx\izz@arabictitle\@empty
+    \@hangfrom{\hskip#2#3}{#4}%
+  \else
+    \izz@headpair{t}{#3#4}{\normalsize}{\izz@arabictitle}%
+  \fi
+}
 
 % ---------------------------------------------------- Front-matter pages
 
@@ -122,7 +191,7 @@
 \renewcommand*\maketitle{%
   \begin{titlepage}
     \centering
-    \vspace*{110pt}%
+    \vspace*{130pt}%
     \titleblock\par
     \vspace{28pt}%
     \parbox{\titleblockwidth}{%
@@ -193,6 +262,10 @@
 \pdfstringdefDisableCommands{%
   \def\translit#1{#1}%
   \def\work#1{#1}%
+  \let\term\izz@termstring
+  \let\Term\izz@termstring
+  \let\terms\izz@termsstring
+  \let\Terms\izz@termsstring
 }
 \AddToHook{begindocument/before}{%
   \hypersetup{

@@ -8,17 +8,38 @@
     \msg_fatal:nn { izziyah } { engine } }
 
 \RequirePackage{fontspec}
-\RequirePackage[british, bidi=basic]{babel}
+% layout=lists mirrors list indentation in right-to-left text.
+\RequirePackage[british, bidi=basic, layout=lists]{babel}
 \RequirePackage{xcolor}
 \RequirePackage{microtype}
 
 % ---------------------------------------------------------------- Fonts
 
-\setmainfont{TeX~Gyre~Termes}
-\setsansfont{TeX~Gyre~Heros}
+\setmainfont{Alegreya}[Numbers=Lining]
+\setsansfont{Alegreya~Sans}[Numbers=Lining]
 
-\babelprovide[import]{arabic}
-\babelfont[arabic]{rm}[Scale=1.1]{Amiri}
+% Arabic is set larger than the Latin text beside it at every size, in
+% the ratio 13 to 10. mapdigits prints digits typed in Arabic text as
+% Arabic-Indic numerals. Scheherazade New is not in TeX distributions,
+% so it is loaded from the repository; the path is relative to the
+% directory the build runs in.
+\babelprovide[import, mapdigits, justification=kashida]{arabic}
+\babelfont[arabic]{rm}
+  [
+    Path = fonts/ScheherazadeNew/,
+    Extension = .ttf,
+    UprightFont = *-Regular,
+    BoldFont = *-Bold,
+    Scale = 1.3,
+  ]
+  {ScheherazadeNew}
+
+% ------------------------------------------------------------ Trim size
+
+\dim_new:N \trimwidth
+\dim_new:N \trimheight
+\dim_set:Nn \trimwidth { 7in }
+\dim_set:Nn \trimheight { 10in }
 
 \definecolor{titlegrey}{gray}{0.5}
 

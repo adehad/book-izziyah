@@ -1,0 +1,283 @@
+% Terminology: one table defines each technical term, the text prints
+% its English rendering from the table, and the glossary lists the terms
+% the text used.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesExplPackage{izziyah-terms}{}{}{Terminology table and glossary}
+
+\RequirePackage{izziyah-markup}
+
+\msg_new:nnn { izziyah } { unknown-term }
+  { Unknown~term~'#1'.~Every~term~must~be~defined~in~the~terminology~table. }
+\msg_new:nnn { izziyah } { unknown-form }
+  { Term~'#1'~has~no~form~'#2'.~Add~'#2~=~...'~to~its~entry. }
+\msg_new:nnn { izziyah } { duplicate-term }
+  { Term~'#1'~is~defined~twice. }
+\msg_new:nnn { izziyah } { missing-field }
+  { Term~'#1'~lacks~the~required~field~'#2'. }
+\msg_new:nnn { izziyah } { valueless-field }
+  { Field~'#2'~of~term~'#1'~has~no~value. }
+
+% ----------------------------------------------------------------- Table
+
+\seq_new:N \g__izz_terms_seq
+\clist_const:Nn \c__izz_term_required_clist { ar, translit, gloss, source }
+% Fields that are not English forms of the term.
+\clist_const:Nn \c__izz_term_fields_clist
+  { ar, translit, gloss, source, status, sort, en, plural }
+
+% \defterm{key}{field = value, ...}
+\NewDocumentCommand \defterm { m +m }
+  {
+    \prop_if_exist:cT { g__izz_term_#1_prop }
+      { \msg_fatal:nnn { izziyah } { duplicate-term } {#1} }
+    \prop_new:c { g__izz_term_#1_prop }
+    \keyval_parse:nnn
+      { \msg_fatal:nnnn { izziyah } { valueless-field } {#1} }
+      { \prop_gput:cnn { g__izz_term_#1_prop } }
+      {#2}
+    \clist_map_inline:Nn \c__izz_term_required_clist
+      {
+        \prop_if_in:cnF { g__izz_term_#1_prop } {##1}
+          { \msg_fatal:nnnn { izziyah } { missing-field } {#1} {##1} }
+      }
+    \seq_gput_right:Nn \g__izz_terms_seq {#1}
+  }
+
+% ------------------------------------------------------------- Rendering
+
+\tl_new:N \l__izz_term_text_tl
+\tl_new:N \l__izz_term_suffix_tl
+\bool_new:N \l__izz_term_translit_bool
+
+\cs_new_protected:Npn \__izz_term_check:n #1
+  {
+    \prop_if_exist:cF { g__izz_term_#1_prop }
+      { \msg_fatal:nnn { izziyah } { unknown-term } {#1} }
+    \bool_gset_true:c { g__izz_term_#1_used_bool }
+  }
+
+% Finds the wording of form #2 of term #1, plural if #3 is true. The
+% default form is the English rendering, or the transliteration for a
+% term that is left untranslated. A plural that the table does not give
+% adds an s.
+\cs_new_protected:Npn \__izz_term_resolve:nnn #1#2#3
+  {
+    \tl_clear:N \l__izz_term_suffix_tl
+    \bool_set_false:N \l__izz_term_translit_bool
+    \tl_if_empty:nTF {#2}
+      {
+        \prop_get:cnNF { g__izz_term_#1_prop } { en } \l__izz_term_text_tl
+          {
+            \prop_get:cnN { g__izz_term_#1_prop } { translit }
+              \l__izz_term_text_tl
+            \bool_set_true:N \l__izz_term_translit_bool
+          }
+        \bool_if:nT {#3}
+          {
+            \prop_get:cnNF { g__izz_term_#1_prop } { plural }
+              \l__izz_term_text_tl
+              { \tl_set:Nn \l__izz_term_suffix_tl { s } }
+          }
+      }
+      {
+        \prop_get:cnNF { g__izz_term_#1_prop } {#2} \l__izz_term_text_tl
+          { \msg_fatal:nnnn { izziyah } { unknown-form } {#1} {#2} }
+        \bool_if:nT {#3}
+          {
+            \prop_get:cnNF { g__izz_term_#1_prop } { #2 -plural }
+              \l__izz_term_text_tl
+              { \tl_set:Nn \l__izz_term_suffix_tl { s } }
+          }
+      }
+  }
+
+% A transliteration that opens with ʿayn or hamza takes its capital on
+% the letter after it.
+\cs_new:Npn \__izz_term_capital:n #1
+  {
+    \tl_if_head_eq_charcode:nNTF {#1} ʿ
+      { ʿ \exp_args:Ne \text_titlecase_first:n { \tl_tail:n {#1} } }
+      {
+        \tl_if_head_eq_charcode:nNTF {#1} ʾ
+          { ʾ \exp_args:Ne \text_titlecase_first:n { \tl_tail:n {#1} } }
+          { \text_titlecase_first:n {#1} }
+      }
+  }
+\cs_generate_variant:Nn \__izz_term_capital:n { V }
+
+% #1 = capitalise, #2 = plural, #3 = also give the transliteration,
+% #4 = form, #5 = key
+\cs_new_protected:Npn \__izz_term:nnnnn #1#2#3#4#5
+  {
+    \__izz_term_check:n {#5}
+    \__izz_term_resolve:nnn {#5} {#4} {#2}
+    \bool_if:nT {#1}
+      {
+        \tl_set:Ne \l__izz_term_text_tl
+          { \__izz_term_capital:V \l__izz_term_text_tl }
+      }
+    \bool_if:NTF \l__izz_term_translit_bool
+      { \exp_args:NV \translit \l__izz_term_text_tl \l__izz_term_suffix_tl }
+      {
+        \l__izz_term_text_tl \l__izz_term_suffix_tl
+        \IfBooleanT {#3}
+          { ~ ( \translit { \prop_item:cn { g__izz_term_#5_prop } { translit } } ) }
+      }
+  }
+
+% \term{key} prints the rendering, \terms its plural, \Term and \Terms
+% the same with a capital. A star adds the transliteration in
+% parentheses; the optional argument picks another form of the term.
+\NewDocumentCommand \term { s O{} m }
+  { \__izz_term:nnnnn { \c_false_bool } { \c_false_bool } {#1} {#2} {#3} }
+\NewDocumentCommand \terms { s O{} m }
+  { \__izz_term:nnnnn { \c_false_bool } { \c_true_bool } {#1} {#2} {#3} }
+\NewDocumentCommand \Term { s O{} m }
+  { \__izz_term:nnnnn { \c_true_bool } { \c_false_bool } {#1} {#2} {#3} }
+\NewDocumentCommand \Terms { s O{} m }
+  { \__izz_term:nnnnn { \c_true_bool } { \c_true_bool } {#1} {#2} {#3} }
+
+% The transliteration of a term.
+\NewDocumentCommand \termtranslit { m }
+  {
+    \__izz_term_check:n {#1}
+    \translit { \prop_item:cn { g__izz_term_#1_prop } { translit } }
+  }
+
+% Plain-text renderings for PDF bookmarks.
+\NewExpandableDocumentCommand \izz@termstring { s O{} m }
+  {
+    \prop_item:cn { g__izz_term_#3_prop }
+      { \tl_if_empty:nTF {#2} { en } {#2} }
+  }
+\NewExpandableDocumentCommand \izz@termsstring { s O{} m }
+  {
+    \prop_if_in:cnTF { g__izz_term_#3_prop } { plural }
+      { \prop_item:cn { g__izz_term_#3_prop } { plural } }
+      { \izz@termstring [#2] {#3} s }
+  }
+
+% -------------------------------------------------------------- Glossary
+
+\AddToHook { begindocument / before }
+  {
+    \seq_map_inline:Nn \g__izz_terms_seq
+      { \bool_new:c { g__izz_term_#1_used_bool } }
+  }
+
+\seq_new:N \l__izz_glossary_seq
+\str_new:N \l__izz_sort_str
+\tl_new:N \l__izz_forms_tl
+
+% Sort key of a term: its English rendering, or its transliteration when
+% it has none, in lower case and without diacritics or the article.
+\cs_new_protected:Npn \__izz_term_sortkey:n #1
+  {
+    \prop_get:cnNF { g__izz_term_#1_prop } { sort } \l__izz_term_text_tl
+      {
+        \prop_get:cnNF { g__izz_term_#1_prop } { en } \l__izz_term_text_tl
+          {
+            \prop_get:cnN { g__izz_term_#1_prop } { translit }
+              \l__izz_term_text_tl
+          }
+      }
+    \str_set:Ne \l__izz_sort_str
+      { \exp_args:NV \str_lowercase:n \l__izz_term_text_tl }
+    \clist_map_inline:nn
+      {
+        {ā}{a}, {ī}{i}, {ū}{u}, {ḥ}{h}, {ṣ}{s}, {ḍ}{d}, {ṭ}{t}, {ẓ}{z},
+        {ʿ}{}, {ʾ}{}, {-}{~}
+      }
+      { \__izz_sort_replace:nn ##1 }
+    \str_if_in:NnT \l__izz_sort_str { al~ }
+      {
+        \str_if_eq:eeT { \str_range:Nnn \l__izz_sort_str { 1 } { 3 } } { al~ }
+          { \str_set:Ne \l__izz_sort_str { \str_range:Nnn \l__izz_sort_str { 4 } { -1 } } }
+      }
+    \str_gset_eq:cN { g__izz_term_#1_sort_str } \l__izz_sort_str
+  }
+\cs_new_protected:Npn \__izz_sort_replace:nn #1#2
+  { \str_replace_all:Nnn \l__izz_sort_str {#1} {#2} }
+
+% True for a field that holds a singular form of the rendering.
+\prg_new_protected_conditional:Npnn \__izz_term_if_form:n #1 { T }
+  {
+    \bool_set_true:N \l__izz_term_form_bool
+    \clist_map_inline:Nn \c__izz_term_fields_clist
+      {
+        \str_if_eq:nnT {#1} {##1}
+          { \bool_set_false:N \l__izz_term_form_bool }
+      }
+    \str_if_in:nnT {#1} { -plural }
+      { \bool_set_false:N \l__izz_term_form_bool }
+    \bool_if:NTF \l__izz_term_form_bool
+      { \prg_return_true: } { \prg_return_false: }
+  }
+\bool_new:N \l__izz_term_form_bool
+
+\cs_new_protected:Npn \__izz_glossary_entry:n #1
+  {
+    \par \noindent \hangindent = 1.5em \relax
+    \ifizz@review
+      \str_if_eq:eeT
+        { \prop_item:cn { g__izz_term_#1_prop } { status } } { review }
+        { \llap { \textdagger \enspace } }
+    \fi
+    \prop_if_in:cnTF { g__izz_term_#1_prop } { en }
+      {
+        \textbf { \prop_item:cn { g__izz_term_#1_prop } { en } }
+        \tl_clear:N \l__izz_forms_tl
+        \prop_map_inline:cn { g__izz_term_#1_prop }
+          {
+            \__izz_term_if_form:nT {##1}
+              { \tl_put_right:Nn \l__izz_forms_tl { ,~ ##2 } }
+          }
+        \l__izz_forms_tl
+        \c_space_tl
+        ( \translit { \prop_item:cn { g__izz_term_#1_prop } { translit } } ,~
+      }
+      {
+        \textbf
+          { \translit { \prop_item:cn { g__izz_term_#1_prop } { translit } } }
+        \c_space_tl (
+      }
+    \foreignlanguage { arabic }
+      { \prop_item:cn { g__izz_term_#1_prop } { ar } } ) : ~
+    \prop_item:cn { g__izz_term_#1_prop } { gloss }
+    \ifizz@review
+      \c_space_tl [ \prop_item:cn { g__izz_term_#1_prop } { source } ]
+    \fi
+    \par
+  }
+
+% The glossary: the terms the text has used so far, in the alphabetical
+% order of their English renderings. Under the review option it lists
+% the whole table, marks the entries whose status is review and names
+% the source of each rendering.
+\NewDocumentCommand \printglossary { }
+  {
+    \addchap { Glossary }
+    \seq_clear:N \l__izz_glossary_seq
+    \seq_map_inline:Nn \g__izz_terms_seq
+      {
+        \bool_lazy_or:nnT
+          { \legacy_if_p:n { izz@review } }
+          { \bool_if_p:c { g__izz_term_##1_used_bool } }
+          {
+            \str_new:c { g__izz_term_##1_sort_str }
+            \__izz_term_sortkey:n {##1}
+            \seq_put_right:Nn \l__izz_glossary_seq {##1}
+          }
+      }
+    \seq_sort:Nn \l__izz_glossary_seq
+      {
+        \str_compare:eNeTF
+          { \str_use:c { g__izz_term_##1_sort_str } } >
+          { \str_use:c { g__izz_term_##2_sort_str } }
+          { \sort_return_swapped: } { \sort_return_same: }
+      }
+    \group_begin:
+    \setlength \parskip { 0.35 \baselineskip }
+    \seq_map_inline:Nn \l__izz_glossary_seq { \__izz_glossary_entry:n {##1} }
+    \group_end:
+  }
