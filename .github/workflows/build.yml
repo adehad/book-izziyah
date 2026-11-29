@@ -5,6 +5,14 @@ on:
   pull_request:
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Check the content files
+        run: uv run tools/check_units.py
+
   pdf:
     runs-on: ubuntu-latest
     container: texlive/texlive:latest
@@ -21,4 +29,3 @@ jobs:
             build/izziyah.pdf
             build/cover.pdf
           if-no-files-found: error
-

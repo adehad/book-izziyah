@@ -19,6 +19,31 @@ Run the commands from the repository root, because the Arabic font and the conte
 
 `latexmkrc` selects the engine, the output directory and the search path for the class files.
 
+### Checking the content
+
+`tools/check_units.py` reads the content files of the bilingual chapters without LaTeX and lists every problem in them, as `file:line: message`:
+
+```sh
+uv run tools/check_units.py
+```
+
+| | Build | `check_units.py` |
+| --- | --- | --- |
+| Time | about a minute | under a second |
+| Reports | the problems of the first chapter that has any, or the first error in the text | every problem in every chapter |
+| Needs | LuaLaTeX | uv |
+
+It finds:
+
+- the problems with markers, IDs and `\sync` lines that the build finds when it reads a chapter;
+- a `\term` key, or a form of a term, that is not in `terms.tex`;
+- a brace or an environment that a unit opens and does not close;
+- a list that is not closed before the next title, which the build lets pass.
+
+Errors that only typesetting can find, such as an undefined command, are left to the build.
+
+CI runs it beside the build.
+
 ### Class options
 
 | Option | Effect |
