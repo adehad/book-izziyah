@@ -313,7 +313,9 @@ Digits typed with the Latin digits print as Arabic-Indic numerals, and `enumerat
 | `\quran{25:48}`, `\quran{87}` | Qur'an citation by surah and ayah, or by surah |
 | `\enquote{...}` | quotation |
 | `\emph{...}` | emphasis |
-| `\footnote{...}` | translators' note |
+| `\clarify{...}` | words the translator adds for clarity that the Arabic does not say; printed in square brackets |
+| `\footnote{...}` | note explaining what the matn says; never an opinion or a ruling the matn does not give |
+| `\query{...}` | question to settle with a teacher; prints a red numbered mark linked to the question on the "Questions for review" page |
 
 ### Block markup
 
@@ -321,6 +323,7 @@ Digits typed with the Latin digits print as Arabic-Indic numerals, and `enumerat
 | --- | --- |
 | `enumerate`, `itemize` | numbered and bulleted lists, up to three levels |
 | `\leadin{...}` | sentence that introduces the list after it |
+| `itemnote` | note inside a list item, set one level further in; the optional argument is its heading |
 | `\basmala` | the basmala in Arabic script |
 | `\invocation{...}` | opening invocation above the first paragraph |
 | `\signed{A, B}` | signatories at the end of a part |
@@ -338,6 +341,7 @@ English-only parts use `\chapter{Title}` and `\section{Title}` with the title as
 | `\maketitle`, `\makeimprint` | title page and copyright page, built from the metadata |
 | `\openingpage{...}` | page that carries only the given content |
 | `\printglossary` | the glossary |
+| `\printqueries` | the "Questions for review" page, set only while a `\query` is open |
 | `cover` | cover spread; its body is the back cover blurb |
 
 ## Terminology

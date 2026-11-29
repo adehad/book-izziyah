@@ -31,6 +31,10 @@
 % of a section the author left untitled.
 \NewDocumentCommand\editorial{m}{[#1]}
 
+% Words the translator adds to make the English clear, which the Arabic
+% does not say.
+\NewDocumentCommand\clarify{m}{[#1]}
+
 % A gloss by al-Sharnubi inside the Arabic text. Printed in brackets when
 % the class is loaded with the glosses option, otherwise dropped together
 % with the space before it.
@@ -49,6 +53,45 @@
 \NewDocumentCommand\izz@quran{mm}{%
   \translit{Qurʾān}~#1\IfNoValueF{#2}{:#2}%
 }
+
+% A question to settle with a teacher before the text is final: a red
+% numbered mark in the text, linked to the question in the list that
+% \printqueries sets.
+\definecolor{query}{HTML}{C8102E}
+\ExplSyntaxOn
+\int_new:N \g__izz_query_int
+\seq_new:N \g__izz_query_seq
+\NewDocumentCommand \query { +m }
+  {
+    \int_gincr:N \g__izz_query_int
+    \seq_gput_right:Ne \g__izz_query_seq
+      { { \int_use:N \g__izz_query_int } { \exp_not:n {#1} } }
+    \iow_term:e
+      { Query~\int_use:N \g__izz_query_int :~ \tl_to_str:n {#1} }
+    \label { query. \int_use:N \g__izz_query_int }
+    \textsuperscript
+      {
+        \hyperlink { query. \int_use:N \g__izz_query_int }
+          { \textcolor { query } { \bfseries ? \int_use:N \g__izz_query_int } }
+      }
+  }
+\cs_new_protected:Npn \__izz_query_item:nn #1#2
+  {
+    \item [ \hypertarget { query.#1 } { \textcolor { query } { \bfseries ? #1 } } ]
+      p.~\pageref { query.#1 }.~#2
+  }
+% The questions raised with \query, if there are any.
+\NewDocumentCommand \printqueries { }
+  {
+    \seq_if_empty:NF \g__izz_query_seq
+      {
+        \addchap { Questions~for~review }
+        \begin { description }
+          \seq_map_inline:Nn \g__izz_query_seq { \__izz_query_item:nn ##1 }
+        \end { description }
+      }
+  }
+\ExplSyntaxOff
 
 % --------------------------------------------------------------- Blocks
 
