@@ -71,6 +71,15 @@
   \textit{#1}\par\nopagebreak
 }
 
+% A remark inside a list item, set one level further in. The optional
+% argument is its heading.
+\NewDocumentEnvironment{itemnote}{o}{%
+  \begin{itemize}[label={}, nested]\item
+  \IfValueT{#1}{\textbf{#1}\par\nopagebreak}%
+}{%
+  \end{itemize}%
+}
+
 % Signatories at the end of a part, as a comma-separated list.
 \ExplSyntaxOn
 \NewDocumentCommand\signed{m}{
