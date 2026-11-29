@@ -1,0 +1,97 @@
+% Fonts, languages, book metadata and the title block.
+% Shared by the book class and the cover class.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesExplPackage{izziyah-base}{}{}{Fonts, languages and metadata for the Izziyah book}
+
+\sys_if_engine_luatex:F
+  { \msg_new:nnn { izziyah } { engine } { This~project~requires~LuaLaTeX. }
+    \msg_fatal:nn { izziyah } { engine } }
+
+\RequirePackage{fontspec}
+\RequirePackage[british, bidi=basic]{babel}
+\RequirePackage{xcolor}
+\RequirePackage{microtype}
+
+% ---------------------------------------------------------------- Fonts
+
+\setmainfont{TeX~Gyre~Termes}
+\setsansfont{TeX~Gyre~Heros}
+
+\babelprovide[import]{arabic}
+\babelfont[arabic]{rm}[Scale=1.1]{Amiri}
+
+\definecolor{titlegrey}{gray}{0.5}
+
+% ------------------------------------------------------------- Metadata
+
+\clist_const:Nn \c__izz_metadata_keys_clist
+  {
+    title, short-title, subtitle, audience,
+    author, author-translit, translators,
+    publisher, publisher-imprint, publisher-mark, publisher-location,
+    original-publisher,
+    editor, cover-design, interior-design,
+    isbn, copyright-year, url
+  }
+
+\clist_map_inline:Nn \c__izz_metadata_keys_clist
+  {
+    \tl_new:c { g__izz_meta_#1_tl }
+    \keys_define:nn { izziyah / metadata }
+      { #1 .tl_gset:c = { g__izz_meta_#1_tl } }
+  }
+
+\NewDocumentCommand \bookmetadata { m }
+  { \keys_set:nn { izziyah / metadata } {#1} }
+
+\NewExpandableDocumentCommand \bookdata { m }
+  { \tl_use:c { g__izz_meta_#1_tl } }
+
+% ---------------------------------------------------------- Title block
+
+\dim_new:N \titleblockwidth
+\dim_set:Nn \titleblockwidth { 250pt }
+
+\seq_new:N \l__izz_title_words_seq
+\tl_new:N \l__izz_title_lead_tl
+
+% The first word of the title is set large in a frame; the remaining
+% words are stacked beside it, one per line.
+\NewDocumentCommand \titleblock { }
+  {
+    \group_begin:
+    \seq_set_split:NnV \l__izz_title_words_seq { ~ } \g__izz_meta_title_tl
+    \seq_pop_left:NN \l__izz_title_words_seq \l__izz_title_lead_tl
+    \parbox { \titleblockwidth }
+      {
+        \centering
+        \fontsize { 10pt } { 12pt } \selectfont
+        \setlength \fboxsep { 4pt }
+        \mbox
+          {
+            \fbox
+              {
+                \fontsize { 92pt } { 92pt } \selectfont
+                \textcolor { titlegrey } { \l__izz_title_lead_tl }
+              }
+            \hspace { 0.4em }
+            \parbox [ b ] { 130pt }
+              {
+                \raggedright
+                \fontsize { 17pt } { 22pt } \selectfont
+                \seq_use:Nn \l__izz_title_words_seq { \\ }
+              }
+          }
+        \par \vspace { 4pt }
+        \hrule height 0.8pt
+        \vspace { 6pt }
+        { \scshape \bookdata{subtitle} \\ \bookdata{audience} \par }
+        \vspace { 3pt }
+        { \scshape by \par }
+        \vspace { 3pt }
+        { \itshape \bookdata{author} \par }
+        \vspace { 3pt }
+        { \fontsize { 9pt } { 11pt } \selectfont Translation/~Notes:~by~\bookdata{translators} \par }
+      }
+    \group_end:
+  }

@@ -1,0 +1,76 @@
+% Semantic markup for the content files.
+% Content says what something is; this file decides how it looks.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{izziyah-markup}
+
+\RequirePackage{izziyah-base}
+\RequirePackage[style=american]{csquotes}
+\RequirePackage{fourier-orns}
+
+% --------------------------------------------------------------- Inline
+
+% Transliterated text hyphenates on both sides of the hyphens it already
+% contains; a plain hyphen would stop TeX breaking the rest of the word.
+\ExplSyntaxOn
+\tl_new:N \l__izz_translit_tl
+\cs_new_protected:Npn \__izz_translit:n #1
+  {
+    \tl_set:Nn \l__izz_translit_tl {#1}
+    \tl_replace_all:Nnn \l__izz_translit_tl { - } { \babelhyphen { hard } }
+    \textit { \l__izz_translit_tl }
+  }
+
+% Transliterated Arabic: a term, phrase or name in Latin script.
+\NewDocumentCommand \translit { m } { \__izz_translit:n {#1} }
+
+% Title of a book or other work.
+\NewDocumentCommand \work { m } { \__izz_translit:n {#1} }
+\ExplSyntaxOff
+
+% Arabic-script text.
+\NewDocumentCommand\arabicphrase{m}{\foreignlanguage{arabic}{#1}}
+
+% Qur'an citation: \quran{25:48} for surah and ayah, \quran{87} for a
+% whole surah.
+\NewDocumentCommand\quran{>{\SplitArgument{1}{:}}m}{\izz@quran#1}
+\NewDocumentCommand\izz@quran{mm}{%
+  \translit{Qurʿān}~#1\IfNoValueF{#2}{:#2}%
+}
+
+% --------------------------------------------------------------- Blocks
+
+% The basmala, displayed on a line of its own.
+\NewDocumentCommand\basmala{}{%
+  \par
+  {\centering\huge
+   \arabicphrase{بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ}\par}%
+  \addvspace{\medskipamount}%
+}
+
+% Opening invocation printed above the first paragraph of a part.
+\NewDocumentCommand\invocation{m}{%
+  \par\noindent#1\par\addvspace{\baselineskip}%
+}
+
+% Sentence that introduces the list that follows it.
+\NewDocumentCommand\leadin{m}{%
+  \par\addvspace{\medskipamount}%
+  \textit{#1}\par\nopagebreak
+}
+
+% Signatories at the end of a part, as a comma-separated list.
+\ExplSyntaxOn
+\NewDocumentCommand\signed{m}{
+  \par\addvspace{\baselineskip}
+  \clist_map_inline:nn {#1} { \noindent ##1 \par \nopagebreak }
+}
+\ExplSyntaxOff
+
+% Ornament that closes a chapter.
+\NewDocumentCommand\tailpiece{}{%
+  \par\nopagebreak\addvspace{\baselineskip}%
+  {\centering
+   \rule[0.5ex]{3em}{0.4pt}\enspace
+   \decofourleft\decofourright
+   \enspace\rule[0.5ex]{3em}{0.4pt}\par}%
+}
