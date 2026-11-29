@@ -144,11 +144,17 @@
     \translit { \prop_item:cn { g__izz_term_#1_prop } { translit } }
   }
 
-% Plain-text renderings for PDF bookmarks.
+% Plain-text renderings for PDF bookmarks. An untranslated term gives
+% its transliteration.
 \NewExpandableDocumentCommand \izz@termstring { s O{} m }
   {
-    \prop_item:cn { g__izz_term_#3_prop }
-      { \tl_if_empty:nTF {#2} { en } {#2} }
+    \tl_if_empty:nTF {#2}
+      {
+        \prop_if_in:cnTF { g__izz_term_#3_prop } { en }
+          { \prop_item:cn { g__izz_term_#3_prop } { en } }
+          { \prop_item:cn { g__izz_term_#3_prop } { translit } }
+      }
+      { \prop_item:cn { g__izz_term_#3_prop } {#2} }
   }
 \NewExpandableDocumentCommand \izz@termsstring { s O{} m }
   {
@@ -156,6 +162,10 @@
       { \prop_item:cn { g__izz_term_#3_prop } { plural } }
       { \izz@termstring [#2] {#3} s }
   }
+\NewExpandableDocumentCommand \izz@Termstring { s O{} m }
+  { \text_titlecase_first:n { \izz@termstring [#2] {#3} } }
+\NewExpandableDocumentCommand \izz@Termsstring { s O{} m }
+  { \text_titlecase_first:n { \izz@termsstring [#2] {#3} } }
 
 % -------------------------------------------------------------- Glossary
 

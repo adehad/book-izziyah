@@ -32,7 +32,7 @@
 \newcommand*\izz@bilingualmeasure{5.7in}
 \newcommand*\izz@monolingualmeasure{4.6in}
 \newcommand*\izz@typearea{%
-  hcentering, top=0.85in, lines=43, headheight=20pt, headsep=12pt,
+  hcentering, top=0.85in, lines=43, headheight=24pt, headsep=12pt,
   footskip=38pt}
 
 \RequirePackage[paperwidth=\trimwidth, paperheight=\trimheight]{geometry}
@@ -263,9 +263,9 @@
   \def\translit#1{#1}%
   \def\work#1{#1}%
   \let\term\izz@termstring
-  \let\Term\izz@termstring
+  \let\Term\izz@Termstring
   \let\terms\izz@termsstring
-  \let\Terms\izz@termsstring
+  \let\Terms\izz@Termsstring
 }
 \AddToHook{begindocument/before}{%
   \hypersetup{
