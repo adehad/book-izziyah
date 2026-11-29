@@ -2,7 +2,7 @@
 
 LaTeX source for the English translation of *Al Muqaddimah al-Izziyyah lil-Jama'at al-Azhariyyah*, a Maliki fiqh text by Abu al-Hasan ali al-Maliki Ash-shadhili, translated and annotated by Y.A. Quadri and I.O. Oloyede.
 
-The text follows the 2012 typeset edition word for word.
+The text starts from the 2012 typeset edition and corrects it against the Arabic matn.
 
 ## Build
 
@@ -75,12 +75,14 @@ Write one sentence per line, so a diff shows the sentence that changed.
 | `\openingpage{...}` | page that carries only the given content |
 | `cover` | cover spread; its body is the back cover blurb |
 
-## Fidelity to the printed edition
+## Relation to the printed edition
 
-The printed edition contains typos, repeated paragraphs and a few places where text is missing.
-The source keeps them as printed.
-The PDF of that edition is not in the repository.
-If you have it, `tools/compare_text.py` compares the wording of the built book with it and lists every difference:
+The printed edition has typos, repeated paragraphs, missing passages and rulings that the English gets wrong.
+The source corrects these against a vocalised edition of the Arabic matn, so the wording no longer matches the printed edition.
+The history keeps the printed text as its own commit, so `git diff` against it shows every correction.
+
+The PDF of the printed edition is not in the repository.
+If you have it, `tools/compare_text.py` lists every wording difference between it and the built book:
 
 ```sh
 uv run tools/compare_text.py path/to/edition.pdf
