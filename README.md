@@ -170,6 +170,8 @@ Other provisions
 It is \term{mustahabb} to hasten the \term{fitr}.
 ```
 
+`content/ar/04-fasting.tex` and `content/en/04-fasting.tex` are the full model.
+
 #### Lists across units
 
 A list may run across several units, and the two languages need not agree on what is a list.
