@@ -44,7 +44,8 @@ fonts/               Scheherazade New and its licence
 latex/
   izziyah.cls           book layout
   izziyah-cover.cls     cover layout
-  izziyah-parallel.sty  aligned columns and the loader that pairs the two languages
+  izziyah-parallel.sty  aligned columns for the two languages
+  izziyah-units.lua     reads the content files, pairs the units and reports their problems
   izziyah-terms.sty     terminology macros and the glossary
   izziyah-markup.sty    semantic markup used by the content files
   izziyah-base.sty      fonts, languages, trim size, metadata, title block
@@ -90,6 +91,7 @@ A bilingual chapter is two files with the same name, `content/en/<name>.tex` and
 
 Each file is a sequence of units.
 A unit starts at a marker that carries its ID and runs to the next marker.
+A marker stands at the start of a line of its own.
 
 | Marker | Unit |
 | --- | --- |
@@ -101,7 +103,7 @@ A unit starts at a marker that carries its ID and runs to the next marker.
 The two files are joined by ID.
 
 - The Arabic file sets the order. The order of the units in the English file does not matter, though keeping it the same makes the files easier to compare.
-- Every ID must occur once in each file, with the same marker. An ID that is missing on one side, occurs twice, or is a title on one side and a passage on the other stops the build with an error that names it.
+- Every ID must occur once in each file, with the same marker. An ID that is missing on one side, occurs twice, or is a title on one side and a passage on the other stops the build.
 - IDs are unique across the whole book. Start each with the chapter's name and describe the passage, such as `fasting.intention.overnight`. Do not number them, so that adding a unit never renames another.
 - A passage that exists in one language only still needs its marker in the other file, followed by nothing.
 - When one English passage answers two Arabic paragraphs, or the reverse, keep them in one unit and separate the paragraphs with a blank line.
@@ -181,6 +183,26 @@ In the example the English numbers the three pillars and the Arabic does not, wh
 - Put the marker inside an item to split the item: the text after the marker continues the item without a new number.
 - Keep `\begin{...}` in the same unit as its first `\item`, and `\end{...}` in the same unit as its last.
 - A list inside a single unit needs none of this.
+
+#### Errors
+
+The build reports an error in a content file as `file:line: message`, the form editors jump to, and names the unit:
+
+```text
+./content/en/04-fasting.tex:13: Undefined control sequence
+l.13 ... \term*{madhy} or (deliberate) vomit. \oops
+content/en/04-fasting.tex:11: in unit 'fasting.pillars.restraint'
+```
+
+| Error | Reported at |
+| --- | --- |
+| a missing, repeated or mismatched ID, a marker that does not start a line of its own, or text before the first marker | the marker, for every such problem in the chapter at once, before any of the chapter is set |
+| an error in the text of a passage | the line of the text |
+| an argument whose closing brace is missing | the last line of the unit |
+| a group, or an environment other than a list, left open | the first line of the unit |
+| an error in a title | the `\bilingual` line of `izziyah.tex`, followed by the line of the title |
+
+TeX reads an argument to its end before it sets it, so an error inside an argument that runs over several lines, such as a long footnote, is reported at the line where the argument ends.
 
 #### Arabic text
 

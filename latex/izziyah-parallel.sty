@@ -1,7 +1,7 @@
 % Aligned English and Arabic columns.
 % Each language keeps its text in its own file as a sequence of units
-% with IDs; the loader joins the two files by ID and sets every unit as a
-% pair of columns that start level.
+% with IDs; izziyah-units.lua joins the two files by ID and every unit
+% is set as a pair of columns that start level.
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesExplPackage{izziyah-parallel}{}{}{Aligned English and Arabic columns}
 
@@ -9,6 +9,11 @@
 \RequirePackage{enumitem}
 \RequirePackage{paracol}
 \RequirePackage{needspace}
+
+% Found on the TeX search path, where it lies beside this file; the Lua
+% search path does not include that directory on every distribution.
+\lua_now:n
+  { izziyah = dofile ( kpse.find_file ( "izziyah-units.lua", "tex" ) ) }
 
 % -------------------------------------------------------------- Measures
 
@@ -95,9 +100,9 @@
       }
   }
 
-% #2 holds the text about to be set: if it does not open with an item,
-% it continues the item the previous unit left off in.
-\cs_new_protected:Npn \__izz_lists_resume:nN #1#2
+% #1 = language, #2 = unit. A unit that does not open with an item
+% continues the item the previous unit left off in.
+\cs_new_protected:Npn \__izz_lists_resume:nn #1#2
   {
     \bool_set_false:N \l__izz_nested_bool
     \seq_map_inline:cn { g__izz_#1_lists_seq }
@@ -107,14 +112,36 @@
         \bool_set_true:N \l__izz_nested_bool
       }
     \bool_if:NT \l__izz_nested_bool
-      { \tl_if_head_eq_meaning:VNF #2 \item { \item [ ] } }
+      {
+        \int_compare:nNnF
+          { \lua_now:n { izziyah.opens_with_item ( "#1", #2 ) } } = { 1 }
+          { \item [ ] }
+      }
   }
 \cs_new_protected:Npn \__izz_list_reopen:nn #1#2 { \begin {#1} #2 }
 
 % ----------------------------------------------------------------- Units
 
-% #1 = language, #2 = token list variable holding the text
-\cs_new_protected:Npn \__izz_side:nN #1#2
+\msg_new:nnn { izziyah } { units }
+  {
+    The~content~files~of~'#1'~have~problems.~Each~is~listed~above~as~
+    file:line:~message.
+  }
+\msg_new:nnn { izziyah } { open-group }
+  {
+    A~unit~ends~inside~a~group~or~an~environment.~It~is~named~above~as~
+    file:line:~message.
+  }
+
+\int_new:N \l__izz_group_int
+
+% Closes the text of every unit. TeX refuses an outer macro inside an
+% argument, so an argument left open is reported where the unit ends.
+\tex_outer:D \tex_def:D \izzunitend { }
+
+% #1 = language, #2 = unit. The text is read from the content file
+% itself, so an error in it is reported at that file and line.
+\cs_new_protected:Npn \__izz_side:nn #1#2
   {
     \str_if_eq:nnTF {#1} { ar } { \izz@arabic } { \__izz_english: }
     \lineskiplimit = - \maxdimen
@@ -127,10 +154,25 @@
     \@afterindentfalse \@afterheading
     \bool_gset_true:N \g__izz_in_side_bool
     \seq_gclear:N \g__izz_open_seq
-    \__izz_lists_resume:nN {#1} #2
-    #2
+    \int_set:Nn \l__izz_group_int { \currentgrouplevel }
+    \__izz_lists_resume:nn {#1} {#2}
+    \lua_now:n { izziyah.enter ( "#1", #2 ) }
+    \tex_input:D \lua_now:n { izziyah.open ( "#1", #2 ) } \scan_stop:
     \par
+    % Each list still open holds one group open.
+    \int_compare:nNnF
+      { \currentgrouplevel - \seq_count:N \g__izz_open_seq }
+      = { \l__izz_group_int }
+      {
+        \lua_now:n
+          {
+            izziyah.report ( "#1", #2,
+              "ends~inside~a~group~or~an~environment" )
+          }
+        \msg_fatal:nn { izziyah } { open-group }
+      }
     \__izz_lists_suspend:n {#1}
+    \lua_now:n { izziyah.leave ( ) }
     \bool_gset_false:N \g__izz_in_side_bool
     \dim_compare:nNnT \prevdepth > { -1000pt }
       { \kern \dim_eval:n { \c__izz_last_dim - \prevdepth } }
@@ -146,9 +188,9 @@
       { \addvspace { \c__izz_unit_skip } }
       { \addvspace { \c__izz_item_skip } }
     \begin { paracol } { 2 }
-      \exp_args:Nnc \__izz_side:nN { en } { g__izz_en_#1_tl }
+      \__izz_side:nn { en } {#1}
       \switchcolumn
-      \exp_args:Nnc \__izz_side:nN { ar } { g__izz_ar_#1_tl }
+      \__izz_side:nn { ar } {#1}
     \end { paracol }
   }
 
@@ -181,79 +223,14 @@
 
 % ---------------------------------------------------------------- Loader
 
-\msg_new:nnn { izziyah } { no-file }
-  { Content~file~'#1'~not~found. }
-\msg_new:nnn { izziyah } { stray-text }
-  { '#1'~has~text~before~its~first~unit. }
-\msg_new:nnn { izziyah } { duplicate-unit }
-  { Unit~'#2'~is~defined~twice~(second~time~in~'#1'). }
-\msg_new:nnn { izziyah } { missing-unit }
-  { Unit~'#1'~of~'#2'~has~no~#3~side.~Add~it~to~the~#3~file. }
-\msg_new:nnn { izziyah } { kind-mismatch }
-  { Unit~'#1'~is~a~#2~in~Arabic~but~a~#3~in~English. }
+\int_new:N \l__izz_units_int
+\tl_new:N \l__izz_en_title_tl
+\tl_new:N \l__izz_ar_title_tl
 
-\tl_const:Nn \c__izz_content_tl { content }
-\tl_new:N \l__izz_file_tl
-\tl_new:N \l__izz_body_tl
-\seq_new:N \l__izz_chunks_seq
-\seq_new:N \l__izz_en_ids_seq
-\seq_new:N \l__izz_ar_ids_seq
-\seq_new:N \l__izz_title_seq
-
-% The markers that open a unit in a content file, by kind of unit.
-\clist_const:Nn \c__izz_kinds_clist { chapter, section, closing, unit }
-
-% #1 = language, #2 = file name without extension
-\cs_new_protected:Npn \__izz_read:nn #1#2
-  {
-    \file_get:nnNF { \c__izz_content_tl / #1 / #2 .tex } { } \l__izz_file_tl
-      {
-        \msg_fatal:nne { izziyah } { no-file }
-          { \c__izz_content_tl / #1 / #2 .tex }
-      }
-    \clist_map_inline:Nn \c__izz_kinds_clist
-      {
-        \exp_args:NNc \tl_replace_all:Nnn \l__izz_file_tl { ##1 }
-          { \__izz_marker: { ##1 } }
-      }
-    \seq_set_split:NnV \l__izz_chunks_seq { \__izz_marker: } \l__izz_file_tl
-    \seq_pop_left:NN \l__izz_chunks_seq \l__izz_body_tl
-    \tl_remove_all:Nn \l__izz_body_tl { \par }
-    \tl_if_blank:VF \l__izz_body_tl
-      { \msg_fatal:nnn { izziyah } { stray-text } { #1 / #2 .tex } }
-    \seq_clear:c { l__izz_#1_ids_seq }
-    \seq_map_inline:Nn \l__izz_chunks_seq
-      { \__izz_store:nnnnw {#1} { #1 / #2 .tex } ##1 \q_stop }
-  }
-
-% #1 = language, #2 = file, #3 = kind, #4 = ID, #5 = text
-\cs_new_protected:Npn \__izz_store:nnnnw #1#2#3#4#5 \q_stop
-  {
-    \tl_if_exist:cT { g__izz_#1_#4_tl }
-      { \msg_fatal:nnnn { izziyah } { duplicate-unit } {#2} {#4} }
-    \tl_set:Nn \l__izz_body_tl {#5}
-    \str_if_eq:nnF {#3} { unit }
-      {
-        \seq_set_split:NnV \l__izz_title_seq { \par } \l__izz_body_tl
-        \seq_remove_all:Nn \l__izz_title_seq { }
-        \seq_get_left:NN \l__izz_title_seq \l__izz_body_tl
-      }
-    \tl_trim_spaces:N \l__izz_body_tl
-    \bool_while_do:nn { \tl_if_head_eq_meaning_p:VN \l__izz_body_tl \par }
-      {
-        \tl_set:Ne \l__izz_body_tl
-          { \exp_not:o { \exp_after:wN \use_none:n \l__izz_body_tl } }
-        \tl_trim_spaces:N \l__izz_body_tl
-      }
-    \tl_new:c { g__izz_#1_#4_tl }
-    \tl_gset_eq:cN { g__izz_#1_#4_tl } \l__izz_body_tl
-    \tl_const:cn { c__izz_#1_#4_kind_tl } {#3}
-    \seq_put_right:cn { l__izz_#1_ids_seq } {#4}
-  }
-
+% #1 = place of the unit in the chapter
 \cs_new_protected:Npn \__izz_typeset:n #1
   {
-    \str_case_e:nn { \tl_use:c { c__izz_ar_#1_kind_tl } }
+    \str_case_e:nn { \lua_now:n { izziyah.kind ( #1 ) } }
       {
         { unit } { \__izz_unit:n {#1} }
         { chapter } { \__izz_typeset_heading:Nn \chapter {#1} }
@@ -265,42 +242,33 @@
         { closing } { \__izz_typeset_heading:Nn \addchap {#1} }
       }
   }
+% #1 = token list variable, #2 = language, #3 = unit. What Lua prints
+% is read as the text between the braces.
+\cs_new_protected:Npn \__izz_get_title:Nnn #1#2#3
+  {
+    \exp_after:wN \tl_set:Nn \exp_after:wN #1 \exp_after:wN
+      { \tex_directlua:D { izziyah.title ( "#2", #3 ) } }
+  }
 \cs_new_protected:Npn \__izz_typeset_heading:Nn #1#2
   {
     \seq_gclear:N \g__izz_en_lists_seq
     \seq_gclear:N \g__izz_ar_lists_seq
-    \exp_args:NNvv \__izz_heading:Nnn #1
-      { g__izz_en_#2_tl } { g__izz_ar_#2_tl }
+    \__izz_get_title:Nnn \l__izz_en_title_tl { en } {#2}
+    \__izz_get_title:Nnn \l__izz_ar_title_tl { ar } {#2}
+    \lua_now:n { izziyah.enter ( "en", #2 ) }
+    \exp_args:NNVV \__izz_heading:Nnn #1
+      \l__izz_en_title_tl \l__izz_ar_title_tl
+    \lua_now:n { izziyah.leave ( ) }
   }
 
 % Sets content/en/<name>.tex beside content/ar/<name>.tex and closes
 % with the tailpiece. The Arabic file gives the order of the units.
 \NewDocumentCommand \bilingual { m }
   {
-    \__izz_read:nn { en } {#1}
-    \__izz_read:nn { ar } {#1}
-    \seq_map_inline:Nn \l__izz_en_ids_seq
-      {
-        \tl_if_exist:cF { g__izz_ar_##1_tl }
-          {
-            \msg_fatal:nnnnn { izziyah } { missing-unit }
-              {##1} {#1} { Arabic }
-          }
-      }
-    \seq_map_inline:Nn \l__izz_ar_ids_seq
-      {
-        \tl_if_exist:cF { g__izz_en_##1_tl }
-          {
-            \msg_fatal:nnnnn { izziyah } { missing-unit }
-              {##1} {#1} { English }
-          }
-        \tl_if_eq:ccF { c__izz_ar_##1_kind_tl } { c__izz_en_##1_kind_tl }
-          {
-            \msg_fatal:nnnee { izziyah } { kind-mismatch } {##1}
-              { \tl_use:c { c__izz_ar_##1_kind_tl } }
-              { \tl_use:c { c__izz_en_##1_kind_tl } }
-          }
-      }
-    \seq_map_inline:Nn \l__izz_ar_ids_seq { \__izz_typeset:n {##1} }
+    \int_set:Nn \l__izz_units_int { \lua_now:n { izziyah.load ( "#1" ) } }
+    \int_compare:nNnT \l__izz_units_int < { 0 }
+      { \msg_fatal:nnn { izziyah } { units } {#1} }
+    \int_step_inline:nn { \l__izz_units_int } { \__izz_typeset:n {##1} }
+    \lua_now:n { izziyah.unload ( ) }
     \tailpiece
   }
