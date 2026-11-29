@@ -384,7 +384,7 @@ A key that is not in the table stops the build.
 When the sentence needs a form the table lacks, add the form to the entry instead of typing the word.
 
 The renderings and the transliteration style follow the owner's terminology standard, a bilingual edition of *Tadrīb al-Sālik*.
-Two renderings are fixed by this book: `najasah` is impurity, a substance, and `hadath` is ritual impurity, a state of the person.
+Two renderings are fixed by this book: `najasah` is impurity, a substance, and `hadath` stays transliterated, a state of the person, with the prose saying "state of" where the state is meant.
 
 The glossary lists the terms the text has used, in the alphabetical order of their English renderings, each with its transliteration, its Arabic and its gloss.
 Untranslated terms sort by their transliteration.
