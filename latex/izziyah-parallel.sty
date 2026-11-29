@@ -37,6 +37,7 @@
 \dim_const:Nn \c__izz_last_dim { 7pt }
 \skip_const:Nn \c__izz_unit_skip { 8pt plus 1pt }
 \skip_const:Nn \c__izz_item_skip { 4pt }
+\skip_const:Nn \c__izz_list_end_skip { 8pt }
 \dim_const:Nn \c__izz_parindent_dim { 1.2em }
 
 % Arabic text at the current size, with leading in the same proportion
@@ -67,6 +68,8 @@
 \seq_new:N \g__izz_ar_lists_seq
 \bool_new:N \g__izz_in_side_bool
 \bool_new:N \l__izz_nested_bool
+\bool_new:N \g__izz_suspending_bool
+\bool_new:N \g__izz_list_ended_bool
 \tl_new:N \l__izz_env_tl
 
 \clist_map_inline:nn { enumerate, itemize }
@@ -81,10 +84,26 @@
         \bool_if:NT \g__izz_in_side_bool
           { \seq_gpop_right:NN \g__izz_open_seq \l__izz_env_tl }
       }
+    % A side sets its lists without space around them, so what follows
+    % a list that has ended would read as part of its last item.
+    \AddToHook { env / #1 / after }
+      {
+        \bool_lazy_all:nT
+          {
+            { \g__izz_in_side_bool }
+            { ! \g__izz_suspending_bool }
+            { \int_compare_p:nNn \@listdepth = { 0 } }
+          }
+          {
+            \skip_vertical:N \c__izz_list_end_skip
+            \bool_gset_true:N \g__izz_list_ended_bool
+          }
+      }
   }
 
 \cs_new_protected:Npn \__izz_lists_suspend:n #1
   {
+    \bool_gset_true:N \g__izz_suspending_bool
     \seq_gclear:c { g__izz_#1_lists_seq }
     \bool_until_do:nn { \seq_if_empty_p:N \g__izz_open_seq }
       {
@@ -100,6 +119,7 @@
           { \seq_gput_left:cn { g__izz_#1_lists_seq } { { itemize } { } } }
         \exp_args:NV \end \l__izz_env_tl
       }
+    \bool_gset_false:N \g__izz_suspending_bool
   }
 
 % #1 = language. A stretch that does not open with an item continues
@@ -157,6 +177,7 @@
 \skip_new:N \l__izz_before_skip
 \skip_new:N \l__izz_topskip_skip
 \bool_new:N \l__izz_top_bool
+\bool_new:N \l__izz_final_bool
 \bool_new:N \g__izz_set_bool
 \bool_new:N \g__izz_after_heading_bool
 \bool_new:N \g__izz_stuck_bool
@@ -205,6 +226,7 @@
       \str_if_eq:VnF \l__izz_opening_tl { indent }
         { \@afterindentfalse \@afterheading }
       \bool_gset_true:N \g__izz_in_side_bool
+      \bool_gset_false:N \g__izz_list_ended_bool
       \seq_gclear:N \g__izz_open_seq
       \int_set:Nn \l__izz_group_int { \currentgrouplevel }
       \__izz_lists_resume:n {#2}
@@ -226,6 +248,14 @@
       \__izz_lists_suspend:n {#2}
       \lua_now:n { izziyah.leave ( ) }
       \bool_gset_false:N \g__izz_in_side_bool
+      % The space below a list that ends the unit is that between units.
+      \bool_lazy_all:nT
+        {
+          { \l__izz_final_bool }
+          { \g__izz_list_ended_bool }
+          { \dim_compare_p:nNn \lastskip = \c__izz_list_end_skip }
+        }
+        { \unskip }
       \dim_compare:nNnT \prevdepth > { -1000pt }
         { \kern \dim_eval:n { #5 - \prevdepth } }
       \group_end:
@@ -235,7 +265,11 @@
 % Sets both sides of a stretch. #1 = unit, #2 = stretch.
 \cs_new_protected:Npn \__izz_set_stretch:nn #1#2
   {
-    \int_compare:nNnTF {#2} = { \lua_now:n { izziyah.count ( #1 ) } }
+    \bool_set:Nn \l__izz_final_bool
+      {
+        \int_compare_p:nNn {#2} = { \lua_now:n { izziyah.count ( #1 ) } }
+      }
+    \bool_if:NTF \l__izz_final_bool
       { \__izz_set_stretch:nnn {#1} {#2} { \c__izz_last_dim } }
       {
         \__izz_set_stretch:nnn {#1} {#2}

@@ -96,6 +96,7 @@ The text from one sync point to the next is a stretch.
 - Both sides of a stretch put their first baseline at the same height, and each side keeps its own even leading below that.
 - A stretch ends where its longer side ends. Inside a unit the longer side runs on into the next stretch at its own leading, and the shorter side waits for it.
 - The next unit starts 8pt below the end of a unit, or 4pt when a list runs across the two units.
+- A list inside a unit follows the text above it without space, and the text after it starts 8pt below its last item.
 
 Page breaks keep the sides level too.
 
