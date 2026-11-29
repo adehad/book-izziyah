@@ -1,0 +1,24 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  pdf:
+    runs-on: ubuntu-latest
+    container: texlive/texlive:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the book
+        run: latexmk
+      - name: Build the cover
+        run: latexmk cover.tex
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pdf
+          path: |
+            build/izziyah.pdf
+            build/cover.pdf
+          if-no-files-found: error
+
